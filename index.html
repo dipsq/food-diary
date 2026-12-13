@@ -1483,7 +1483,7 @@
           const data = await resp.json().catch(() => ({}));
           if (!resp.ok) {
             lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + resp.status);
-            if (resp.status === 404 || resp.status === 400) continue;
+            if (resp.status === 404 || resp.status === 400 || resp.status === 503 || resp.status === 429) continue;
             throw new Error(lastErr);
           }
           const text = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
