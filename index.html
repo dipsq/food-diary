@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="КБЖУ Бордо" />
+  <meta name="theme-color" content="#0E0E11" />
+  <title>КБЖУ Дневник — Питание, Вода и ИИ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'], display: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            bordo: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FDBA74',
+              500: '#F97316',
+              600: '#E8622A',
+              700: '#C2410C',
+              800: '#9A3412',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0B0D0F;
+      color: #F4F5F6;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    h1, h2, h3, h4, .font-display, #calRemainingVal, #calTargetDisp, #calEatenDisp, #calBurnedDisp {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    /* Global Liquid Glass Buttons */
+    button.bg-bordo-600, .bg-bordo-600.hover\:bg-bordo-700 {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06)) !important;
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+      color: #FFFFFF !important;
+    }
+    button.bg-bordo-600:hover, .bg-bordo-600.hover\:bg-bordo-700:hover {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.09)) !important;
+      border-color: rgba(255, 255, 255, 0.34) !important;
+    }
+    html.light-theme button.bg-bordo-600, html.light-theme .bg-bordo-600.hover\:bg-bordo-700 {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.85), rgba(240, 244, 248, 0.7)) !important;
+      border: 1px solid rgba(15, 23, 42, 0.14) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+      color: #0F172A !important;
+    }
+    .glass-nav {
+      background: rgba(16, 19, 22, 0.72);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-in { animation: fadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .xmcl-glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025)) !important;
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border-color: rgba(255, 255, 255, 0.13) !important;
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: border-color 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes liquidWaveSpin {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      100% { transform: translateX(-50%) rotate(360deg); }
+    }
+    .v-meter-track {
+      position: relative;
+      width: 24px;
+      height: 110px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+    html.light-theme .v-meter-track {
+      background: rgba(255, 255, 255, 0.7) !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .v-meter-fill {
+      width: 100%;
+      border-radius: 0 0 999px 999px;
+      transition: height 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      opacity: 0.92;
+    }
+    .v-meter-fill::before,
+    .v-meter-fill::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      width: 56px;
+      height: 56px;
+      top: -50px;
+      border-radius: 42%;
+      background: rgba(11, 13, 15, 0.65);
+      animation: liquidWaveSpin 5.5s linear infinite;
+      pointer-events: none;
+    }
+    .v-meter-fill::after {
+      top: -52px;
+      border-radius: 38%;
+      background: rgba(255, 255, 255, 0.22);
+      animation-duration: 7.5s;
+      animation-direction: reverse;
+    }
+    html.light-theme .v-meter-fill::before {
+      background: rgba(243, 244, 246, 0.72);
+    }
+    .v-meter-fill[style*="height: 0%"]::before,
+    .v-meter-fill[style*="height: 0%"]::after,
+    .v-meter-fill[style*="height:0%"]::before,
+    .v-meter-fill[style*="height:0%"]::after {
+      display: none !important;
+    }
+    .nav-tab-btn.active-tab .nav-pill {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    html.light-theme .nav-tab-btn.active-tab .nav-pill {
+      background: rgba(232, 98, 42, 0.14);
+      color: #C2410C;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    #xmclOrb {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 620px;
+      height: 620px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle, rgba(186, 28, 68, 0.34) 0%, rgba(122, 22, 54, 0.16) 34%, rgba(90, 20, 48, 0.05) 54%, rgba(14, 14, 17, 0) 70%);
+      filter: blur(55px);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #xmclOrbSecondary {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 540px;
+      height: 540px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle, rgba(88, 52, 128, 0.22) 0%, rgba(132, 24, 58, 0.12) 38%, rgba(14, 14, 17, 0) 68%);
+      filter: blur(55px);
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #qr-shaded-region {
+      display: none !important;
+    }
+    #qr-reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      border-radius: 1rem;
+    }
+    @keyframes scanLineMove {
+      0%, 100% { top: 18%; }
+      50% { top: 78%; }
+    }
+    .scan-laser {
+      animation: scanLineMove 2.2s ease-in-out infinite;
+    }
+
+    header {
+      padding-top: env(safe-area-inset-top);
+    }
+    #toast {
+      top: calc(env(safe-area-inset-top) + 74px) !important;
+    }
+    @keyframes iosSheetUp {
+      from { opacity: 0; transform: translateY(36px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ios-modal-anim {
+      animation: iosSheetUp 0.32s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+
+    /* Atmospheric Horizon Orbs (Orange + Ocean Blue + Forest Emerald) */
+    #xmclOrb {
+      width: 660px !important;
+      height: 660px !important;
+      background: radial-gradient(circle, rgba(232, 98, 42, 0.38) 0%, rgba(217, 119, 54, 0.16) 32%, rgba(44, 91, 115, 0.08) 56%, transparent 74%) !important;
+      filter: blur(72px) !important;
+    }
+    #xmclOrbSecondary {
+      width: 640px !important;
+      height: 640px !important;
+      background: radial-gradient(circle, rgba(47, 97, 74, 0.32) 0%, rgba(44, 91, 115, 0.26) 40%, transparent 74%) !important;
+      filter: blur(72px) !important;
+    }
+
+    /* Polished Light Theme (Golf le Fleur Ecru + Frosted White Glass) */
+    html.light-theme body {
+      background-color: var(--bg-base, #F4F1EA) !important;
+      color: #141815 !important;
+    }
+    html.light-theme .glass-nav {
+      background: rgba(255, 255, 255, 0.72) !important;
+      border-color: rgba(15, 23, 42, 0.09) !important;
+    }
+    html.light-theme .xmcl-glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.56)) !important;
+      border-color: rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    html.light-theme .meal-item-glass {
+      background: rgba(255, 255, 255, 0.62) !important;
+      border-color: rgba(15, 23, 42, 0.09) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    html.light-theme .text-white {
+      color: #141815 !important;
+    }
+    html.light-theme .text-gray-100,
+    html.light-theme .text-gray-200,
+    html.light-theme .text-gray-300 {
+      color: #334155 !important;
+    }
+    html.light-theme .text-gray-400 {
+      color: #64748B !important;
+    }
+    html.light-theme .text-bordo-200 {
+      color: #3F624D !important;
+    }
+    html.light-theme .bg-white\/5,
+    html.light-theme .bg-white\/10,
+    html.light-theme .bg-\[\#22222A\],
+    html.light-theme .bg-\[\#24242D\],
+    html.light-theme .bg-\[\#18181E\] {
+      background-color: rgba(255, 255, 255, 0.68) !important;
+      border-color: rgba(15, 23, 42, 0.1) !important;
+    }
+    html.light-theme input,
+    html.light-theme select,
+    html.light-theme textarea {
+      background-color: rgba(255, 255, 255, 0.88) !important;
+      color: #141815 !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+    }
+    html.light-theme #modalContent {
+      background: rgba(250, 248, 243, 0.94) !important;
+      backdrop-filter: blur(24px) !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      color: #141815 !important;
+    }
+    html.light-theme #toast {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      color: #141815 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+  <canvas id="xmclMeshCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+  <div id="xmclOrb" style="transform: translate3d(calc(50vw - 310px), calc(25vh - 310px), 0);"></div>
+  <div id="xmclOrbSecondary" style="transform: translate3d(calc(70vw - 270px), calc(70vh - 270px), 0);"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass-nav border-b border-[#2A2A34]">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+          <i data-lucide="flame" class="w-5 h-5 text-bordo-200"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-white leading-tight">КБЖУ Дневник</h1>
+          <button id="headerAccountBtn" type="button" class="text-xs text-bordo-200 hover:text-white flex items-center gap-1 font-medium transition"><i data-lucide="user" class="w-3 h-3"></i><span id="headerSubtitle">Профиль</span></button>
+        </div>
+      </div>
+
+      <button id="quickThemeBtn" type="button" class="p-2 rounded-xl bg-[#24242D] border border-[#2A2A34] text-gray-200 hover:text-white transition" aria-label="Сменить тему" title="Сменить тему">
+        <i data-lucide="sun" id="quickThemeIcon" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Date Switcher + Calendar Button -->
+      <div class="flex items-center gap-1 bg-[#24242D] rounded-xl p-1 border border-[#2A2A34]">
+        <button id="prevDayBtn" type="button" class="p-2 rounded-lg hover:bg-[#2A2A34] text-gray-300 transition" aria-label="Предыдущий день">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <button id="openCalendarBtn" type="button" class="px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white rounded-lg hover:bg-[#2A2A34] transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-bordo-200"></i>
+          <span id="todayBtn">Сегодня</span>
+        </button>
+        <button id="nextDayBtn" type="button" class="p-2 rounded-lg hover:bg-[#2A2A34] text-gray-300 transition" aria-label="Следующий день">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 max-w-3xl w-full mx-auto px-4 pt-4 pb-32 space-y-4">
+
+    <!-- TAB 1: DIARY -->
+    <section id="tab-diary" class="space-y-4 animate-fade-in">
+
+      <!-- Swipeable Liquid Glass Summary Card (Page 1: KBZHU | Page 2: Micronutrients) -->
+      <div class="bg-[#18181E] xmcl-glass rounded-3xl p-5 shadow-sm border border-[#2A2A34] space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 p-1 rounded-2xl bg-white/5 border border-white/10">
+            <button type="button" id="sumTabBtn0" class="px-3 py-1 rounded-xl text-[11px] font-semibold bg-bordo-600 text-white transition">Сводка</button>
+            <button type="button" id="sumTabBtn1" class="px-3 py-1 rounded-xl text-[11px] font-semibold text-gray-300 hover:text-white transition">Микроэлементы</button>
+          </div>
+          <button id="openGoalsModalBtn" type="button" class="text-xs font-semibold text-bordo-200 hover:text-white bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            Нормы
+          </button>
+        </div>
+
+        <!-- Horizontal Swipeable Carousel -->
+        <div id="summaryCarousel" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
+          <!-- Slide 1: Calorie Ring + Narrow Vertical Columns -->
+          <div class="min-w-full snap-center flex flex-col sm:flex-row items-center gap-5 pr-1">
+            <!-- Calorie Ring + Quick Stats -->
+            <div class="flex sm:flex-col items-center gap-4 w-full sm:w-auto justify-between sm:justify-center">
+              <div class="relative w-32 h-32 flex-shrink-0 flex items-center justify-center">
+                <svg class="w-32 h-32" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" />
+                  <circle id="calRing" cx="60" cy="60" r="52" fill="none" stroke="#E8622A" stroke-width="9"
+                    stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" class="progress-ring-circle" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="calRemainingVal" class="text-xl font-bold text-white leading-none">2000</span>
+                  <span id="calRemainingLabel" class="text-[10px] font-medium text-gray-400 mt-1">осталось</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 flex-1 sm:flex-initial text-left sm:text-center bg-white/5 rounded-2xl p-2.5 border border-white/10">
+                <div class="flex sm:block justify-between items-center px-1">
+                  <div class="text-[10px] text-gray-400">Цель</div>
+                  <div id="calTargetDisp" class="text-xs font-bold text-gray-100">2000</div>
+                </div>
+                <div class="flex sm:block justify-between items-center px-1">
+                  <div class="text-[10px] text-gray-400">Съедено</div>
+                  <div id="calEatenDisp" class="text-xs font-bold text-bordo-200">0</div>
+                </div>
+                <div class="flex sm:block justify-between items-center px-1">
+                  <div class="text-[10px] text-gray-400">Сожжено</div>
+                  <div id="calBurnedDisp" class="text-xs font-bold text-emerald-400">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Narrow Vertical Macro & Water Pillars -->
+            <div class="flex-1 w-full grid grid-cols-4 gap-2">
+              <div class="flex flex-col items-center gap-1.5">
+                <span id="protPctBadge" class="text-[10px] font-bold text-bordo-200">0%</span>
+                <div class="v-meter-track">
+                  <div id="protBar" class="v-meter-fill bg-gradient-to-t from-[#C2410C] to-[#FB923C]" style="height: 0%"></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[11px] font-semibold text-gray-200">Белки</div>
+                  <div class="text-[10px] text-gray-400"><strong id="protEaten" class="text-white">0</strong>/<span id="protTarget">130</span></div>
+                </div>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <span id="fatPctBadge" class="text-[10px] font-bold text-amber-300">0%</span>
+                <div class="v-meter-track">
+                  <div id="fatBar" class="v-meter-fill bg-gradient-to-t from-[#D97706] to-[#FDE047]" style="height: 0%"></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[11px] font-semibold text-gray-200">Жиры</div>
+                  <div class="text-[10px] text-gray-400"><strong id="fatEaten" class="text-white">0</strong>/<span id="fatTarget">65</span></div>
+                </div>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <span id="carbPctBadge" class="text-[10px] font-bold text-sky-300">0%</span>
+                <div class="v-meter-track">
+                  <div id="carbBar" class="v-meter-fill bg-gradient-to-t from-[#1D4ED8] to-[#38BDF8]" style="height: 0%"></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[11px] font-semibold text-gray-200">Углев.</div>
+                  <div class="text-[10px] text-gray-400"><strong id="carbEaten" class="text-white">0</strong>/<span id="carbTarget">220</span></div>
+                </div>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <span id="waterPctBadge" class="text-[10px] font-bold text-emerald-300">0%</span>
+                <div class="v-meter-track">
+                  <div id="waterVertBar" class="v-meter-fill bg-gradient-to-t from-[#047857] to-[#34D399]" style="height: 0%"></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[11px] font-semibold text-gray-200">Вода</div>
+                  <div class="text-[10px] text-gray-400"><strong id="waterVertEaten" class="text-white">0</strong>л</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 2: Micronutrients & Additives -->
+          <div class="min-w-full snap-center flex flex-col justify-between gap-4 pl-1">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-white">Микронутриенты и добавки</div>
+                <div class="text-[11px] text-gray-400">Автоматически оцениваются ИИ при сканировании</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-2 py-1">
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="text-[10px] font-bold text-orange-300"><strong id="microSugarVal">0</strong>г</span>
+                <div class="v-meter-track">
+                  <div id="microSugarBar" class="v-meter-fill bg-gradient-to-t from-[#C2410C] to-[#FB923C]" style="height:0%"></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[11px] font-semibold text-gray-200">Сахар</div>
+                  <div class="text-[10px] text-gray-400">до 50г</div>
+                </div>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="text-[10px] font-bold text-amber-300"><strong id="microSodiumVal">0</strong></span>
+                <div class="v-meter-track">
+                  <div id="microSodiumBar" class="v-meter-fill bg-gradient-to-t from-[#B45309] to-[#FBBF24]" style="height:0%"></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[11px] font-semibold text-gray-200">Натрий</div>
+                  <div class="text-[10px] text-gray-400">до 2300мг</div>
+                </div>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="text-[10px] font-bold text-sky-300"><strong id="microCholVal">0</strong></span>
+                <div class="v-meter-track">
+                  <div id="microCholBar" class="v-meter-fill bg-gradient-to-t from-[#0369A1] to-[#38BDF8]" style="height:0%"></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[11px] font-semibold text-gray-200">Холест.</div>
+                  <div class="text-[10px] text-gray-400">до 300мг</div>
+                </div>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="text-[10px] font-bold text-emerald-300"><strong id="microIronVal">0</strong>мг</span>
+                <div class="v-meter-track">
+                  <div id="microIronBar" class="v-meter-fill bg-gradient-to-t from-[#047857] to-[#34D399]" style="height:0%"></div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[11px] font-semibold text-gray-200">Железо</div>
+                  <div class="text-[10px] text-gray-400">цель 14мг</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination Dots -->
+        <div class="flex items-center justify-center gap-1.5 pt-1">
+          <span id="sumDot0" class="w-5 h-1.5 rounded-full bg-bordo-600 transition-all duration-300"></span>
+          <span id="sumDot1" class="w-1.5 h-1.5 rounded-full bg-white/25 transition-all duration-300"></span>
+        </div>
+      </div>
+
+      <!-- Meal Sections Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <h2 class="text-base font-bold text-white">Приёмы пищи</h2>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="openHistoryBtn" type="button" class="text-xs sm:text-sm font-semibold text-gray-200 hover:text-white flex items-center gap-1.5 bg-[#18181E] px-3 py-2 rounded-xl border border-[#2E2E38] shadow-sm transition">
+            <i data-lucide="history" class="w-3.5 h-3.5 text-bordo-200"></i>
+            История
+          </button>
+          <button id="openDishBuilderBtn" type="button" class="text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5 bg-bordo-600 hover:bg-bordo-700 px-3 py-2 rounded-xl shadow-sm transition">
+            <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
+            Своё блюдо
+          </button>
+          <button id="manageSectionsBtn" type="button" class="text-xs sm:text-sm font-semibold text-gray-200 hover:text-white flex items-center gap-1.5 bg-[#18181E] px-3 py-2 rounded-xl border border-[#2E2E38] shadow-sm transition">
+            <i data-lucide="list-plus" class="w-3.5 h-3.5"></i>
+            Разделы
+          </button>
+        </div>
+      </div>
+
+      <!-- Meal Sections List -->
+      <div id="mealSectionsContainer" class="space-y-3"></div>
+      <!-- Apple Health Row -->
+      <div>
+        <!-- Apple Health Card -->
+        <div class="bg-[#18181E] xmcl-glass rounded-3xl p-4 shadow-sm border border-[#2A2A34] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-bordo-600/20 text-bordo-200 flex items-center justify-center">
+                  <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-white">Здоровье (iPhone)</h3>
+                  <p class="text-[11px] text-gray-400">Шаги и сожжённые ккал</p>
+                </div>
+              </div>
+              <button id="editHealthBtn" type="button" class="text-xs font-medium text-bordo-200 hover:text-bordo-200 px-2 py-1 rounded-lg bg-bordo-600/20 transition">
+                Ввести
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-[#22222A] rounded-xl p-2.5 border border-[#262630]">
+                <div class="flex items-center gap-1 text-[11px] text-gray-400 mb-0.5">
+                  <i data-lucide="footprints" class="w-3.5 h-3.5 text-gray-400"></i> Шаги
+                </div>
+                <div class="text-base font-bold text-white"><span id="healthStepsDisp">0</span></div>
+                <div class="text-[10px] text-gray-400">цель <span id="healthStepsTargetDisp">10 000</span></div>
+              </div>
+              <div class="bg-[#22222A] rounded-xl p-2.5 border border-[#262630]">
+                <div class="flex items-center gap-1 text-[11px] text-gray-400 mb-0.5">
+                  <i data-lucide="zap" class="w-3.5 h-3.5 text-bordo-200"></i> Активность
+                </div>
+                <div class="text-base font-bold text-white"><span id="healthBurnedDisp">0</span> <span class="text-xs font-normal text-gray-400">ккал</span></div>
+                <div class="text-[10px] text-gray-400" id="healthIncludeLabel">учтено в бюджете</div>
+              </div>
+            </div>
+          </div>
+          <button id="openShortcutGuideBtn" type="button" class="mt-3 w-full text-left text-[11px] text-gray-400 hover:text-bordo-200 flex items-center justify-between pt-2 border-t border-[#262630]">
+            <span>Синхронизация через Быстрые команды iOS</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: SCANNER & SEARCH -->
+    <section id="tab-scanner" class="hidden space-y-4 animate-fade-in">
+      <!-- Active Meal Target Banner -->
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-[#18181E] xmcl-glass border border-[#2A2A34]">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="w-2 h-2 rounded-full bg-bordo-500"></span>
+          <span class="text-gray-400">Добавление в:</span>
+          <strong id="activeTargetMealLabel" class="text-white font-semibold">Завтрак</strong>
+        </div>
+        <select id="activeTargetMealSelect" class="rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-2.5 py-1 text-xs font-semibold"></select>
+      </div>
+      <!-- Mode Switcher -->
+      <div class="bg-[#18181E] xmcl-glass p-1.5 rounded-2xl border border-[#2A2A34] shadow-sm grid grid-cols-3 gap-1">
+        <button type="button" data-scan-mode="barcode" class="scan-mode-btn py-3 px-2 rounded-xl text-sm font-semibold transition bg-bordo-600 text-white">
+          Штрих / QR
+        </button>
+        <button type="button" data-scan-mode="photo" class="scan-mode-btn py-3 px-2 rounded-xl text-sm font-semibold transition text-gray-300 hover:bg-[#24242D]">
+          Фото + ИИ
+        </button>
+        <button type="button" data-scan-mode="manual" class="scan-mode-btn py-3 px-2 rounded-xl text-sm font-semibold transition text-gray-300 hover:bg-[#24242D]">
+          Поиск / Свой
+        </button>
+      </div>
+
+      <!-- Sub-panel: Barcode / QR -->
+      <div id="panel-barcode" class="bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Сканер упаковки</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Штрихкоды EAN/UPC и QR/DataMatrix (Честный ЗНАК). База: Open Food Facts онлайн.</p>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-bordo-600/20 text-bordo-200 text-[11px] font-semibold">Онлайн</span>
+        </div>
+
+        <!-- Camera Viewport -->
+        <div class="rounded-2xl overflow-hidden bg-[#0B0B0E] relative h-[300px] sm:h-[340px] flex flex-col items-center justify-center border border-[#2E2E38]">
+          <div id="qr-reader" class="w-full h-full"></div>
+          <!-- Targeting Reticle Overlay (shown when camera is active) -->
+          <div id="scannerReticle" class="hidden absolute inset-0 pointer-events-none z-30 flex flex-col items-center justify-center">
+            <div class="w-64 h-40 relative rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.52)] border border-white/25">
+              <span class="absolute -top-0.5 -left-0.5 w-7 h-7 border-t-4 border-l-4 border-white rounded-tl-xl"></span>
+              <span class="absolute -top-0.5 -right-0.5 w-7 h-7 border-t-4 border-r-4 border-white rounded-tr-xl"></span>
+              <span class="absolute -bottom-0.5 -left-0.5 w-7 h-7 border-b-4 border-l-4 border-white rounded-bl-xl"></span>
+              <span class="absolute -bottom-0.5 -right-0.5 w-7 h-7 border-b-4 border-r-4 border-white rounded-br-xl"></span>
+              <div class="scan-laser absolute inset-x-3 h-0.5 bg-gradient-to-r from-transparent via-[#E85D7F] to-transparent shadow-[0_0_10px_#E85D7F]"></div>
+            </div>
+            <span class="mt-4 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-medium">Поместите штрихкод или QR-код в рамку</span>
+          </div>
+          <div id="scannerPlaceholder" class="p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-bordo-600/25 text-white flex items-center justify-center mx-auto">
+              <i data-lucide="scan-barcode" class="w-7 h-7"></i>
+            </div>
+            <p class="text-sm text-gray-300 max-w-xs mx-auto">Наведите камеру на штрихкод или QR-код продукта, чтобы мгновенно получить его КБЖУ.</p>
+            <button id="startCameraBtn" type="button" class="px-6 py-3.5 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition shadow-md">
+              Включить камеру
+            </button>
+          </div>
+          <div id="cameraOverlayControls" class="hidden absolute top-3 right-3 z-40 flex items-center gap-1.5">
+            <button id="scannerZoomBtn" type="button" class="px-3 py-2 rounded-xl bg-black/75 border border-white/15 text-white text-xs font-semibold">1x</button>
+            <button id="scannerTorchBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-black/75 border border-white/15 text-white text-xs font-semibold">Фонарик</button>
+            <button id="stopCameraBtn" type="button" class="px-3.5 py-2 rounded-xl bg-bordo-600/90 border border-white/15 text-white text-xs font-semibold">Стоп</button>
+          </div>
+        </div>
+
+        <!-- Manual Barcode Input + Quick Test -->
+        <div class="space-y-2">
+                  <!-- Photo Barcode Fallback (works reliably in iOS WebViews) -->
+        <label class="w-full py-3 px-4 rounded-xl bg-[#24242D] hover:bg-[#2A2A34] border border-[#2E2E38] text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+          <i data-lucide="camera" class="w-4 h-4 text-bordo-200"></i>
+          Сфотографировать штрихкод / QR
+          <input id="barcodePhotoFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+
+        <label for="manualBarcodeInput" class="block text-xs font-medium text-gray-200">Или введите штрихкод / GTIN вручную</label>
+          <div class="flex gap-2">
+            <input id="manualBarcodeInput" type="text" inputmode="numeric" placeholder="Например: 8000500310427 или 4607025392491"
+              class="flex-1 rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-bordo-600/30 focus:border-bordo-600" />
+            <button id="lookupBarcodeBtn" type="button" class="px-5 py-3 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition whitespace-nowrap">
+              Найти
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="text-[11px] text-gray-400 self-center">Примеры:</span>
+            <button type="button" data-sample-barcode="4607025392491" class="sample-barcode-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#24242D] hover:bg-bordo-600/20 text-gray-200 transition">Молоко</button>
+            <button type="button" data-sample-barcode="8000500310427" class="sample-barcode-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#24242D] hover:bg-bordo-600/20 text-gray-200 transition">Nutella</button>
+            <button type="button" data-sample-barcode="3017620422003" class="sample-barcode-btn text-[11px] px-2.5 py-1 rounded-lg bg-[#24242D] hover:bg-bordo-600/20 text-gray-200 transition">Батончик</button>
+          </div>
+        </div>
+
+        <div id="barcodeResultContainer" class="hidden"></div>
+      </div>
+
+      <!-- Sub-panel: Photo + AI -->
+      <div id="panel-photo" class="hidden bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Оценка блюда по фото</h2>
+          <p class="text-xs text-gray-400 mt-0.5">Сфотографируйте еду и добавьте пару слов — нейросеть оценит вес и КБЖУ.</p>
+        </div>
+
+        <label class="block border-2 border-dashed border-[#3A3A46] hover:border-bordo-600 rounded-2xl p-5 text-center cursor-pointer transition bg-[#22222A]/80">
+          <input id="foodPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <div id="photoPreviewWrap" class="hidden mb-3">
+            <img id="foodPhotoPreview" src="" alt="Фото блюда" class="max-h-52 mx-auto rounded-xl object-cover shadow-sm" />
+          </div>
+          <div id="photoUploadPrompt" class="space-y-2">
+            <div class="w-11 h-11 rounded-2xl bg-bordo-600/20 text-bordo-200 flex items-center justify-center mx-auto">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs font-semibold text-gray-200">Нажмите, чтобы снять или выбрать фото</div>
+            <div class="text-[11px] text-gray-400">JPEG, PNG, HEIC</div>
+          </div>
+        </label>
+
+        <div>
+          <label for="foodPhotoDesc" class="block text-xs font-medium text-gray-200 mb-1">Краткое описание (необязательно, но повышает точность)</label>
+          <textarea id="foodPhotoDesc" rows="2" placeholder="Например: гречка на воде с куриной грудкой на гриле и салат из огурцов с маслом"
+            class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-bordo-600/30 focus:border-bordo-600"></textarea>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="analyzePhotoBtn" type="button" class="flex-1 py-3.5 px-5 rounded-xl bg-bordo-600 text-sm hover:bg-bordo-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Рассчитать КБЖУ
+          </button>
+          <button id="demoPhotoBtn" type="button" class="py-2.5 px-3.5 rounded-xl border border-[#2E2E38] hover:bg-[#22222A] text-gray-200 text-xs font-medium transition">
+            Пример
+          </button>
+        </div>
+
+        <div id="photoAiResult" class="hidden"></div>
+      </div>
+
+      <!-- Sub-panel: Search & Manual -->
+      <div id="panel-manual" class="hidden space-y-4">
+        <!-- Online Search -->
+        <div class="bg-[#18181E] xmcl-glass rounded-3xl p-5 shadow-sm border border-[#2A2A34] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white">Быстрый поиск продуктов</h2>
+            <button id="foodAiSearchBtn" type="button" class="px-3 py-1.5 rounded-xl bg-bordo-600/25 hover:bg-bordo-600/40 text-bordo-200 text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Найти с ИИ
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input id="foodSearchInput" type="search" enterkeyhint="search" placeholder="Например: хлопья Любятово, творог 5%..."
+              class="flex-1 rounded-2xl bg-[#22222A] text-white border border-[#2E2E38] px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-bordo-600/30 focus:border-bordo-600" />
+            <button id="foodSearchBtn" type="button" class="px-5 py-3 rounded-2xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition">
+              Искать
+            </button>
+          </div>
+          <div id="foodSearchResults" class="space-y-2"></div>
+        </div>
+
+        <!-- Quick Actions: Dish Builder & History -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="scannerDishBuilderBtn" type="button" class="bg-[#18181E] xmcl-glass rounded-2xl p-4 border border-[#2A2A34] text-left hover:border-bordo-500/50 transition space-y-1">
+            <div class="w-9 h-9 rounded-xl bg-bordo-600/25 text-bordo-200 flex items-center justify-center">
+              <i data-lucide="utensils" class="w-4 h-4"></i>
+            </div>
+            <div class="text-sm font-bold text-white pt-1">Сделать своё блюдо</div>
+            <div class="text-[11px] text-gray-400">Ингредиенты + способ готовки</div>
+          </button>
+          <button id="scannerHistoryBtn" type="button" class="bg-[#18181E] xmcl-glass rounded-2xl p-4 border border-[#2A2A34] text-left hover:border-bordo-500/50 transition space-y-1">
+            <div class="w-9 h-9 rounded-xl bg-[#24242D] text-white flex items-center justify-center">
+              <i data-lucide="history" class="w-4 h-4"></i>
+            </div>
+            <div class="text-sm font-bold text-white pt-1">История продуктов</div>
+            <div class="text-[11px] text-gray-400">Недавно добавленные</div>
+          </button>
+        </div>
+
+        <!-- Custom Manual Entry -->
+        <div class="bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-3">
+          <h2 class="text-base font-bold text-white">Добавить свой продукт или блюдо</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="customFoodName" class="block text-xs font-medium text-gray-300 mb-1">Название</label>
+              <input id="customFoodName" type="text" placeholder="Например: Омлет из 2 яиц" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="customFoodSection" class="block text-xs font-medium text-gray-300 mb-1">Раздел</label>
+              <select id="customFoodSection" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base"></select>
+            </div>
+            <div>
+              <label for="customFoodGrams" class="block text-xs font-medium text-gray-300 mb-1">Порция (г / мл)</label>
+              <input id="customFoodGrams" type="number" value="100" min="1" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="customFoodKcal" class="block text-xs font-medium text-gray-300 mb-1">Ккал (на порцию)</label>
+              <input id="customFoodKcal" type="number" placeholder="250" min="0" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="customFoodProt" class="block text-[11px] font-medium text-gray-300 mb-1">Б (г)</label>
+                <input id="customFoodProt" type="number" placeholder="15" min="0" step="0.1" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-2.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="customFoodFat" class="block text-[11px] font-medium text-gray-300 mb-1">Ж (г)</label>
+                <input id="customFoodFat" type="number" placeholder="12" min="0" step="0.1" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-2.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="customFoodCarb" class="block text-[11px] font-medium text-gray-300 mb-1">У (г)</label>
+                <input id="customFoodCarb" type="number" placeholder="5" min="0" step="0.1" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-2.5 py-2 text-sm" />
+              </div>
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 text-xs text-gray-200 cursor-pointer select-none py-1">
+            <input id="customFoodIsLiquid" type="checkbox" class="w-4 h-4 rounded border-white/20 bg-white/10 text-sky-400" />
+            <span>Учесть как жидкость (добавить граммы/мл к норме воды)</span>
+          </label>
+          <button id="addCustomFoodBtn" type="button" class="w-full py-3.5 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition">
+            Добавить в дневник
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI ASSISTANT -->
+    <section id="tab-ai" class="hidden space-y-4 animate-fade-in">
+      <div class="bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-bordo-600 text-white flex items-center justify-center flex-shrink-0">
+            <i data-lucide="chef-hat" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">ИИ-подбор рациона</h2>
+            <p class="text-xs text-gray-400">Составит обед, ужин или перекус ровно под ваш остаток КБЖУ на сегодня.</p>
+          </div>
+        </div>
+
+        <!-- Remaining KBZHU Banner (Liquid Glass) -->
+        <div class="xmcl-glass rounded-2xl p-3.5 border border-white/15">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-300 mb-2">Остаток на сегодня</div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] text-gray-400">Ккал</div>
+              <div id="aiRemKcal" class="text-sm font-bold text-white font-display">2000</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] text-gray-400">Белки</div>
+              <div id="aiRemProt" class="text-sm font-bold text-gray-100 font-display">130 г</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] text-gray-400">Жиры</div>
+              <div id="aiRemFat" class="text-sm font-bold text-gray-100 font-display">65 г</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] text-gray-400">Углеводы</div>
+              <div id="aiRemCarb" class="text-sm font-bold text-gray-100 font-display">220 г</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-ai-prompt="Придумай быстрый ужин из того, что обычно есть в холодильнике, чтобы закрыть остаток белка." class="ai-chip text-[11px] px-3 py-1.5 rounded-xl bg-[#24242D] hover:bg-bordo-600/20 hover:text-bordo-200 text-gray-200 transition">Быстрый ужин под белок</button>
+          <button type="button" data-ai-prompt="Собери сытный обед на остаток КБЖУ без молочных продуктов." class="ai-chip text-[11px] px-3 py-1.5 rounded-xl bg-[#24242D] hover:bg-bordo-600/20 hover:text-bordo-200 text-gray-200 transition">Обед без молочки</button>
+          <button type="button" data-ai-prompt="Предложи лёгкий перекус, чтобы вписаться в оставшиеся калории." class="ai-chip text-[11px] px-3 py-1.5 rounded-xl bg-[#24242D] hover:bg-bordo-600/20 hover:text-bordo-200 text-gray-200 transition">Лёгкий перекус</button>
+        </div>
+
+        <div>
+          <label for="aiMealPrompt" class="block text-xs font-medium text-gray-200 mb-1">Ваш запрос для ИИ</label>
+          <textarea id="aiMealPrompt" rows="3" placeholder="Например: Хочу ужин с курицей или рыбой, чтобы уложиться в 500 ккал и добрать белок. Готовить до 20 минут."
+            class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-bordo-600/30 focus:border-bordo-600"></textarea>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="aiVoiceBtn" type="button" class="px-4 py-3.5 rounded-xl bg-[#24242D] hover:bg-[#2E2E38] border border-[#2E2E38] text-white text-sm font-semibold transition flex items-center justify-center gap-2 flex-shrink-0" title="Голосовой ввод">
+            <i data-lucide="mic" class="w-5 h-5 text-bordo-200"></i>
+            <span id="aiVoiceLabel">Голос</span>
+          </button>
+          <button id="askAiMealBtn" type="button" class="flex-1 py-3.5 px-5 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Подобрать блюдо
+          </button>
+        </div>
+
+        <div id="aiMealResults" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS & iPHONE PWA -->
+    <section id="tab-settings" class="hidden space-y-4 animate-fade-in">
+      <!-- Account & Profile -->
+      <div class="bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">Аккаунт</h2>
+            <p class="text-xs text-gray-400 mt-0.5">У каждого профиля свой дневник, цели, история и ключ API</p>
+          </div>
+          <span id="settingsAccountBadge" class="px-3 py-1 rounded-xl bg-bordo-600/25 text-bordo-200 text-xs font-bold">@user</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="switchAccountBtn" type="button" class="py-3 px-4 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-xs sm:text-sm font-semibold transition">
+            Войти / Создать
+          </button>
+          <button id="logoutAccountBtn" type="button" class="py-3 px-4 rounded-xl bg-[#24242D] hover:bg-[#2E2E38] border border-[#2E2E38] text-gray-200 text-xs sm:text-sm font-semibold transition">
+            Выйти из профиля
+          </button>
+        </div>
+      </div>
+
+      <!-- Appearance & Sound -->
+      <div class="bg-[#18181E] xmcl-glass rounded-3xl p-5 shadow-sm border border-[#2A2A34] space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Палитра и звуки</h2>
+          <span id="currentThemeNameBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-white">Горизонт</span>
+        </div>
+        <div id="themePaletteGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <label class="flex items-center justify-between pt-2 text-sm text-gray-200 cursor-pointer">
+          <span>Мягкие звуки нажатий</span>
+          <input id="soundEnabledCheckbox" type="checkbox" class="w-5 h-5 rounded text-bordo-600 focus:ring-bordo-600" />
+        </label>
+      </div>
+
+      <!-- Gemini API Key -->
+      <div class="bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Нейросеть (Gemini API)</h2>
+          <span id="apiKeyStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#24242D] text-gray-300">Не подключен</span>
+        </div>
+        <p class="text-xs text-gray-400">Ключ хранится только локально в вашем браузере и используется для оценки блюд по фото и ИИ-помощника.</p>
+        <div>
+          <label for="geminiApiKeyInput" class="block text-xs font-medium text-gray-200 mb-1">API-ключ Gemini</label>
+          <div class="flex flex-wrap gap-2">
+            <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 min-w-[180px] rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3.5 py-2.5 text-base" />
+            <button id="saveApiKeyBtn" type="button" class="px-5 py-2.5 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition">
+              Сохранить
+            </button>
+            <button id="testApiKeyBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#24242D] hover:bg-[#2A2A34] border border-[#2E2E38] text-white text-sm font-semibold transition">
+              Проверить
+            </button>
+          </div>
+          <div id="apiTestResult" class="hidden text-xs rounded-xl p-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Daily Targets -->
+      <div class="bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-3">
+        <h2 class="text-base font-bold text-white">Дневные цели (ручной ввод)</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="goalKcalInput" class="block text-xs font-medium text-gray-300 mb-1">Калории (ккал)</label>
+            <input id="goalKcalInput" type="number" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="goalProtInput" class="block text-xs font-medium text-gray-300 mb-1">Белки (г)</label>
+            <input id="goalProtInput" type="number" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="goalFatInput" class="block text-xs font-medium text-gray-300 mb-1">Жиры (г)</label>
+            <input id="goalFatInput" type="number" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="goalCarbInput" class="block text-xs font-medium text-gray-300 mb-1">Углеводы (г)</label>
+            <input id="goalCarbInput" type="number" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="goalWaterInput" class="block text-xs font-medium text-gray-300 mb-1">Вода (мл)</label>
+            <input id="goalWaterInput" type="number" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="goalStepsInput" class="block text-xs font-medium text-gray-300 mb-1">Шаги</label>
+            <input id="goalStepsInput" type="number" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-gray-200 pt-1 cursor-pointer">
+          <input id="includeBurnedCheckbox" type="checkbox" class="rounded text-bordo-200 focus:ring-bordo-600" />
+          Прибавлять сожжённые калории («Здоровье») к дневному лимиту
+        </label>
+        <button id="saveGoalsBtn" type="button" class="w-full py-3.5 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition">
+          Сохранить цели
+        </button>
+      </div>
+
+      <!-- iPhone PWA & Apple Shortcuts Guide -->
+      <div class="bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-3">
+        <h2 class="text-base font-bold text-white">Установка на iPhone и Apple Health</h2>
+        <div class="text-xs text-gray-300 space-y-2 leading-relaxed">
+          <p><strong>1. Как установить как приложение (PWA):</strong> откройте страницу в <strong>Safari</strong> на iPhone, нажмите <strong>Поделиться</strong> (квадрат со стрелкой вверх) и выберите <strong>«На экран „Домой“»</strong>. Дневник будет открываться на весь экран и хранить ваши записи локально.</p>
+          <p><strong>2. Автопередача шагов и калорий из «Здоровья»:</strong> в приложении <strong>Команды (Shortcuts)</strong> на iPhone создайте команду: получите «Шаги» и «Активную энергию» за сегодня и откройте URL вида:</p>
+          <div class="bg-[#24242D] rounded-xl p-2.5 font-mono text-[11px] text-gray-100 break-all" id="shortcutUrlPreview">
+            ?steps=8500&amp;burned=320
+          </div>
+          <p class="text-[11px] text-gray-400">При открытии такой ссылки приложение автоматически запишет шаги и сожжённые ккал за сегодняшний день.</p>
+        </div>
+      </div>
+
+      <!-- Data Backup & Storage -->
+      <div class="bg-[#18181E] xmcl-glass rounded-2xl p-5 shadow-sm border border-[#2A2A34] space-y-3">
+        <h2 class="text-base font-bold text-white">Локальные данные и память</h2>
+        <p class="text-xs text-gray-400">База продуктов не хранится на телефоне (запросы идут в Open Food Facts). Вы можете сделать резервную копию дневника.</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportDataBtn" type="button" class="flex-1 py-2 px-3 rounded-xl border border-[#2E2E38] hover:bg-[#22222A] text-xs font-semibold text-gray-200 transition">
+            Скачать копию (JSON)
+          </button>
+          <label class="flex-1 py-2 px-3 rounded-xl border border-[#2E2E38] hover:bg-[#22222A] text-xs font-semibold text-gray-200 text-center cursor-pointer transition">
+            Загрузить JSON
+            <input id="importDataInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass-nav border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-20 px-2">
+      <button type="button" data-tab="diary" class="nav-tab-btn active-tab flex flex-col items-center justify-center gap-1 text-bordo-200 font-semibold">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors"><i data-lucide="book-open" class="w-5 h-5"></i></span>
+        <span class="text-[11px]">Дневник</span>
+      </button>
+      <button type="button" data-tab="scanner" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-bordo-200">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors"><i data-lucide="scan-line" class="w-5 h-5"></i></span>
+        <span class="text-[11px]">Сканер</span>
+      </button>
+      <button type="button" data-tab="ai" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-bordo-200">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
+        <span class="text-[11px]">ИИ-меню</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-bordo-200">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors"><i data-lucide="settings" class="w-5 h-5"></i></span>
+        <span class="text-[11px]">Настройки</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalContent" class="bg-[#18181E] border border-[#2E2E38] w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-xl max-h-[85vh] overflow-y-auto ios-modal-anim"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#1F1F27] border border-white/15 text-white text-xs sm:text-sm font-medium shadow-2xl flex items-center gap-2 max-w-[90vw] ios-modal-anim"><span class="w-2 h-2 rounded-full bg-[#E85D7F] flex-shrink-0"></span><span id="toastText" class="truncate"></span></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LEGACY_KEY = 'kbzhu_bordo_app_v1';
+      const ACCOUNTS_INDEX_KEY = 'kbzhu_bordo_accounts_v1';
+      const ACTIVE_USER_KEY = 'kbzhu_bordo_active_user_v1';
+
+      const DEFAULT_STATE = {
+        goals: {
+          kcal: 2000,
+          protein: 130,
+          fat: 65,
+          carbs: 220,
+          waterMl: 2000,
+          steps: 10000,
+          includeBurnedInBudget: true
+        },
+        sections: [
+          { id: 'breakfast', name: 'Завтрак' },
+          { id: 'lunch', name: 'Обед' },
+          { id: 'dinner', name: 'Ужин' },
+          { id: 'snack', name: 'Перекус' }
+        ],
+        days: {},
+        geminiApiKey: '',
+        theme: 'dark',
+        soundEnabled: true,
+        history: [],
+        savedDishes: []
+      };
+
+      function getTodayISO() {
+        const d = new Date();
+        const off = d.getTimezoneOffset();
+        const local = new Date(d.getTime() - off * 60000);
+        return local.toISOString().slice(0, 10);
+      }
+
+      function getAccountsIndex() {
+        try {
+          const raw = localStorage.getItem(ACCOUNTS_INDEX_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) { return {}; }
+      }
+
+      function saveAccountsIndex(idx) {
+        try { localStorage.setItem(ACCOUNTS_INDEX_KEY, JSON.stringify(idx)); } catch (e) {}
+      }
+
+      function userStorageKey(username) {
+        return 'kbzhu_bordo_user_' + encodeURIComponent(String(username).toLowerCase());
+      }
+
+      function getActiveUsername() {
+        try {
+          let u = localStorage.getItem(ACTIVE_USER_KEY);
+          const idx = getAccountsIndex();
+          // Migrate legacy data into default profile if needed
+          if (!u && Object.keys(idx).length === 0) {
+            const legacy = localStorage.getItem(LEGACY_KEY);
+            u = 'Мой профиль';
+            idx[u.toLowerCase()] = { name: u, pin: '' };
+            saveAccountsIndex(idx);
+            if (legacy) {
+              localStorage.setItem(userStorageKey(u), legacy);
+            }
+            localStorage.setItem(ACTIVE_USER_KEY, u);
+          }
+          return u || 'Гость';
+        } catch (e) { return 'Гость'; }
+      }
+
+      let activeUsername = getActiveUsername();
+
+      function loadStateForUser(username) {
+        try {
+          const raw = localStorage.getItem(userStorageKey(username));
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            goals: { ...DEFAULT_STATE.goals, ...(parsed.goals || {}) },
+            sections: Array.isArray(parsed.sections) && parsed.sections.length ? parsed.sections : [...DEFAULT_STATE.sections],
+            days: parsed.days || {},
+            geminiApiKey: parsed.geminiApiKey || '',
+            theme: parsed.theme || 'horizon',
+            soundEnabled: parsed.soundEnabled !== false,
+            history: Array.isArray(parsed.history) ? parsed.history : [],
+            savedDishes: Array.isArray(parsed.savedDishes) ? parsed.savedDishes : []
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function loadState() {
+        return loadStateForUser(activeUsername);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(userStorageKey(activeUsername), JSON.stringify(state));
+        } catch (e) {
+          showToast('Не удалось сохранить локально');
+        }
+      }
+
+      let state = loadState();
+      let currentDate = getTodayISO();
+      let activeMealTarget = (state.sections && state.sections[0]) ? state.sections[0].id : 'breakfast';
+      let html5QrScanner = null;
+      let scannerRunning = false;
+      let scannerZoomLevel = 1;
+      let scannerTorchOn = false;
+      let pendingPhotoBase64 = null;
+      let pendingPhotoMime = 'image/jpeg';
+      const SEARCH_CACHE_KEY = 'kbzhu_search_cache_v1';
+
+      function getDayData(dateStr) {
+        if (!state.days[dateStr]) {
+          state.days[dateStr] = {
+            items: [],
+            waterLog: [],
+            health: { steps: 0, burnedKcal: 0 }
+          };
+        }
+        return state.days[dateStr];
+      }
+
+      function checkUrlHealthSync() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const stepsParam = params.get('steps');
+          const burnedParam = params.get('burned');
+          if (stepsParam !== null || burnedParam !== null) {
+            const today = getTodayISO();
+            const day = getDayData(today);
+            if (stepsParam !== null && !isNaN(Number(stepsParam))) {
+              day.health.steps = Math.max(0, Math.round(Number(stepsParam)));
+            }
+            if (burnedParam !== null && !isNaN(Number(burnedParam))) {
+              day.health.burnedKcal = Math.max(0, Math.round(Number(burnedParam)));
+            }
+            saveState();
+            showToast('Данные из Apple Health обновлены');
+          }
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toastText');
+        if (!el || !txt) return;
+        txt.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function formatDateLabel(dateStr) {
+        const today = getTodayISO();
+        if (dateStr === today) return 'Сегодня';
+        const d = new Date(dateStr + 'T12:00:00');
+        const yest = new Date(today + 'T12:00:00');
+        yest.setDate(yest.getDate() - 1);
+        if (dateStr === yest.toISOString().slice(0, 10)) return 'Вчера';
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      }
+
+      function shiftDate(deltaDays) {
+        const d = new Date(currentDate + 'T12:00:00');
+        d.setDate(d.getDate() + deltaDays);
+        currentDate = d.toISOString().slice(0, 10);
+        renderAll();
+      }
+
+      function computeDayTotals(day) {
+        let kcal = 0, protein = 0, fat = 0, carbs = 0;
+        let sugar = 0, sodium = 0, cholesterol = 0, iron = 0;
+        for (const it of day.items) {
+          kcal += Number(it.kcal) || 0;
+          protein += Number(it.protein) || 0;
+          fat += Number(it.fat) || 0;
+          carbs += Number(it.carbs) || 0;
+          sugar += Number(it.sugar) || 0;
+          sodium += Number(it.sodium) || 0;
+          cholesterol += Number(it.cholesterol) || 0;
+          iron += Number(it.iron) || 0;
+        }
+        const logWater = (day.waterLog || []).reduce((s, w) => s + (Number(w.ml) || 0), 0);
+        const mealWater = day.items.filter(it => it.isLiquid).reduce((s, it) => s + (Number(it.grams) || 0), 0);
+        const water = logWater + mealWater;
+        return {
+          kcal: Math.round(kcal),
+          protein: Math.round(protein * 10) / 10,
+          fat: Math.round(fat * 10) / 10,
+          carbs: Math.round(carbs * 10) / 10,
+          sugar: Math.round(sugar * 10) / 10,
+          sodium: Math.round(sodium),
+          cholesterol: Math.round(cholesterol),
+          iron: Math.round(iron * 10) / 10,
+          water
+        };
+      }
+
+      function setActiveMealTarget(secId) {
+        const exists = state.sections.find(s => s.id === secId);
+        activeMealTarget = exists ? exists.id : state.sections[0].id;
+        const lbl = document.getElementById('activeTargetMealLabel');
+        const sel = document.getElementById('activeTargetMealSelect');
+        const secObj = state.sections.find(s => s.id === activeMealTarget);
+        if (lbl && secObj) lbl.textContent = secObj.name;
+        if (sel) sel.value = activeMealTarget;
+        const customSel = document.getElementById('customFoodSection');
+        if (customSel) customSel.value = activeMealTarget;
+      }
+
+      function renderSummary() {
+        const day = getDayData(currentDate);
+        const totals = computeDayTotals(day);
+        const g = state.goals;
+        const burned = Number(day.health.burnedKcal) || 0;
+        const effectiveTarget = g.kcal + (g.includeBurnedInBudget ? burned : 0);
+        const remaining = effectiveTarget - totals.kcal;
+
+        document.getElementById('todayBtn').textContent = formatDateLabel(currentDate);
+        document.getElementById('calTargetDisp').textContent = g.kcal;
+        document.getElementById('calEatenDisp').textContent = totals.kcal;
+        document.getElementById('calBurnedDisp').textContent = burned;
+
+        const remValEl = document.getElementById('calRemainingVal');
+        const remLblEl = document.getElementById('calRemainingLabel');
+        if (remaining >= 0) {
+          remValEl.textContent = remaining;
+          remValEl.classList.remove('text-red-500');
+          remValEl.classList.add('text-white');
+          remLblEl.textContent = 'осталось';
+        } else {
+          remValEl.textContent = '+' + Math.abs(remaining);
+          remValEl.classList.remove('text-white');
+          remValEl.classList.add('text-red-500');
+          remLblEl.textContent = 'сверх нормы';
+        }
+
+        const circumference = 326.73;
+        const pct = effectiveTarget > 0 ? Math.min(1, totals.kcal / effectiveTarget) : 0;
+        document.getElementById('calRing').style.strokeDashoffset = (circumference * (1 - pct)).toFixed(2);
+
+        const protPct = Math.min(100, g.protein > 0 ? Math.round((totals.protein / g.protein) * 100) : 0);
+        const fatPct = Math.min(100, g.fat > 0 ? Math.round((totals.fat / g.fat) * 100) : 0);
+        const carbPct = Math.min(100, g.carbs > 0 ? Math.round((totals.carbs / g.carbs) * 100) : 0);
+        const waterPct = Math.min(100, g.waterMl > 0 ? Math.round((totals.water / g.waterMl) * 100) : 0);
+
+        document.getElementById('protEaten').textContent = totals.protein;
+        document.getElementById('protTarget').textContent = g.protein;
+        document.getElementById('protBar').style.height = protPct + '%';
+        document.getElementById('protPctBadge').textContent = protPct + '%';
+
+        document.getElementById('fatEaten').textContent = totals.fat;
+        document.getElementById('fatTarget').textContent = g.fat;
+        document.getElementById('fatBar').style.height = fatPct + '%';
+        document.getElementById('fatPctBadge').textContent = fatPct + '%';
+
+        document.getElementById('carbEaten').textContent = totals.carbs;
+        document.getElementById('carbTarget').textContent = g.carbs;
+        document.getElementById('carbBar').style.height = carbPct + '%';
+        document.getElementById('carbPctBadge').textContent = carbPct + '%';
+
+        document.getElementById('waterVertBar').style.height = waterPct + '%';
+        document.getElementById('waterPctBadge').textContent = waterPct + '%';
+        document.getElementById('waterVertEaten').textContent = (totals.water / 1000).toFixed(1);
+
+
+
+        // Micronutrients (vertical meters on slide 2)
+        document.getElementById('microSugarVal').textContent = totals.sugar;
+        document.getElementById('microSugarBar').style.height = Math.min(100, (totals.sugar / 50) * 100) + '%';
+        document.getElementById('microSodiumVal').textContent = totals.sodium;
+        document.getElementById('microSodiumBar').style.height = Math.min(100, (totals.sodium / 2300) * 100) + '%';
+        document.getElementById('microCholVal').textContent = totals.cholesterol;
+        document.getElementById('microCholBar').style.height = Math.min(100, (totals.cholesterol / 300) * 100) + '%';
+        document.getElementById('microIronVal').textContent = totals.iron;
+        document.getElementById('microIronBar').style.height = Math.min(100, (totals.iron / 14) * 100) + '%';
+
+        document.getElementById('healthStepsDisp').textContent = (day.health.steps || 0).toLocaleString('ru-RU');
+        document.getElementById('healthStepsTargetDisp').textContent = g.steps.toLocaleString('ru-RU');
+        document.getElementById('healthBurnedDisp').textContent = burned;
+        document.getElementById('healthIncludeLabel').textContent = g.includeBurnedInBudget ? 'учтено в бюджете' : 'только статистика';
+
+        document.getElementById('aiRemKcal').textContent = Math.max(0, remaining);
+        document.getElementById('aiRemProt').textContent = Math.max(0, Math.round(g.protein - totals.protein)) + ' г';
+        document.getElementById('aiRemFat').textContent = Math.max(0, Math.round(g.fat - totals.fat)) + ' г';
+        document.getElementById('aiRemCarb').textContent = Math.max(0, Math.round(g.carbs - totals.carbs)) + ' г';
+      }
+
+      function renderSections() {
+        const container = document.getElementById('mealSectionsContainer');
+        const day = getDayData(currentDate);
+        container.innerHTML = '';
+
+        for (const sec of state.sections) {
+          const items = day.items.filter(i => i.sectionId === sec.id);
+          const secKcal = Math.round(items.reduce((s, i) => s + (Number(i.kcal) || 0), 0));
+          const secP = Math.round(items.reduce((s, i) => s + (Number(i.protein) || 0), 0));
+          const secF = Math.round(items.reduce((s, i) => s + (Number(i.fat) || 0), 0));
+          const secC = Math.round(items.reduce((s, i) => s + (Number(i.carbs) || 0), 0));
+
+          const card = document.createElement('div');
+          card.className = 'bg-[#18181E] xmcl-glass rounded-2xl p-4 shadow-sm border border-[#2A2A34]';
+
+          let itemsHtml = '';
+          if (items.length === 0) {
+            itemsHtml = `<p class="text-xs text-gray-400 py-2">Пока пусто — добавьте продукт или отсканируйте код</p>`;
+          } else {
+            itemsHtml = `<div class="space-y-2 mt-3">` + items.map(item => `
+              <div class="meal-item-glass p-3 rounded-2xl bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-md border border-white/[0.13] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] space-y-2 transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-sm font-semibold text-white leading-snug">${escapeHtml(item.name)}</div>
+                  <span class="px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-bold whitespace-nowrap">${Math.round(item.kcal)} ккал</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span class="px-2 py-0.5 rounded-md bg-white/10 text-white font-medium">${item.grams} ${item.isLiquid ? 'мл 💧' : 'г'}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-bordo-600/25 text-bordo-200">Б ${item.protein}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-white/10 text-gray-200">Ж ${item.fat}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-[#2A2A34] text-gray-300">У ${item.carbs}</span>
+                  </div>
+                  <div class="flex items-center gap-1 flex-shrink-0">
+                    <button type="button" data-edit-item="${item.id}" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-[#2A2A34] transition" aria-label="Изменить вес">
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" data-delete-item="${item.id}" class="p-2 text-gray-400 hover:text-red-400 rounded-lg hover:bg-[#2A2A34] transition" aria-label="Удалить">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `).join('') + `</div>`;
+          }
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-white">${escapeHtml(sec.name)}</h3>
+                <p class="text-xs text-gray-400 mt-0.5">${secKcal} ккал · Б ${secP} · Ж ${secF} · У ${secC}</p>
+              </div>
+              <button type="button" data-add-to-section="${sec.id}" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Добавить
+              </button>
+            </div>
+            ${itemsHtml}
+          `;
+          container.appendChild(card);
+        }
+
+        const optsHtml = state.sections.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+        const select = document.getElementById('customFoodSection');
+        if (select) {
+          select.innerHTML = optsHtml;
+        }
+        const targetSel = document.getElementById('activeTargetMealSelect');
+        if (targetSel) {
+          targetSel.innerHTML = optsHtml;
+        }
+        setActiveMealTarget(activeMealTarget);
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderSettings() {
+        const subEl = document.getElementById('headerSubtitle');
+        if (subEl) subEl.textContent = activeUsername;
+        const accBadge = document.getElementById('settingsAccountBadge');
+        if (accBadge) accBadge.textContent = '@' + activeUsername;
+        const g = state.goals;
+        document.getElementById('goalKcalInput').value = g.kcal;
+        document.getElementById('goalProtInput').value = g.protein;
+        document.getElementById('goalFatInput').value = g.fat;
+        document.getElementById('goalCarbInput').value = g.carbs;
+        document.getElementById('goalWaterInput').value = g.waterMl;
+        document.getElementById('goalStepsInput').value = g.steps;
+        document.getElementById('includeBurnedCheckbox').checked = !!g.includeBurnedInBudget;
+        document.getElementById('geminiApiKeyInput').value = state.geminiApiKey || '';
+        const badge = document.getElementById('apiKeyStatusBadge');
+        if (state.geminiApiKey) {
+          badge.textContent = 'Подключен';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-emerald-900/40 text-emerald-300';
+        } else {
+          badge.textContent = 'Не подключен';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#24242D] text-gray-300';
+        }
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderSections();
+        renderSettings();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function isLikelyLiquid(name) {
+        return /вода|чай|кофе|латте|капучино|американо|сок|морс|компот|молоко|кефир|ряженка|напиток|кола|лимонад|бульон|суп|water|tea|coffee|juice|milk/i.test(String(name || ''));
+      }
+
+      function addFoodToDiary(sectionId, name, grams, kcal, protein, fat, carbs, micros, isLiquid) {
+        const g = Math.max(1, Math.round(grams));
+        const k = Math.round(kcal);
+        const p = Math.round(protein * 10) / 10;
+        const f = Math.round(fat * 10) / 10;
+        const c = Math.round(carbs * 10) / 10;
+        const m = micros || {};
+        const sugar = Math.round((Number(m.sugar) || 0) * 10) / 10;
+        const sodium = Math.round(Number(m.sodium) || 0);
+        const cholesterol = Math.round(Number(m.cholesterol) || 0);
+        const iron = Math.round((Number(m.iron) || 0) * 10) / 10;
+
+        const day = getDayData(currentDate);
+        day.items.push({
+          id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          sectionId: sectionId || activeMealTarget || state.sections[0].id,
+          name,
+          grams: g,
+          kcal: k,
+          protein: p,
+          fat: f,
+          carbs: c,
+          sugar, sodium, cholesterol, iron,
+          isLiquid: !!isLiquid
+        });
+
+        state.history = (state.history || []).filter(h => h.name !== name);
+        state.history.unshift({
+          name,
+          grams: g,
+          kcal100: Math.round((k / g) * 100),
+          prot100: Math.round(((p / g) * 100) * 10) / 10,
+          fat100: Math.round(((f / g) * 100) * 10) / 10,
+          carb100: Math.round(((c / g) * 100) * 10) / 10,
+          sugar100: Math.round(((sugar / g) * 100) * 10) / 10,
+          sodium100: Math.round((sodium / g) * 100),
+          chol100: Math.round((cholesterol / g) * 100),
+          iron100: Math.round(((iron / g) * 100) * 10) / 10,
+          ts: Date.now()
+        });
+        if (state.history.length > 40) state.history = state.history.slice(0, 40);
+
+        saveState();
+        renderAll();
+        const shortName = String(name || '').replace(/\s*\([^)]*\)/g, '').trim(); showToast('Добавлено: ' + (shortName.length > 32 ? shortName.slice(0, 32) + '…' : shortName));
+      }
+
+      function switchTab(tabName) {
+        ['diary', 'scanner', 'ai', 'settings'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          const isTarget = btn.dataset.tab === tabName;
+          btn.classList.toggle('active-tab', isTarget);
+          btn.classList.toggle('text-bordo-200', isTarget);
+          btn.classList.toggle('font-semibold', isTarget);
+          btn.classList.toggle('text-gray-400', !isTarget);
+        });
+        if (tabName !== 'scanner' && scannerRunning) {
+          stopCameraScanner();
+        }
+      }
+
+      function openModal(html) {
+        const backdrop = document.getElementById('modalBackdrop');
+        const content = document.getElementById('modalContent');
+        content.innerHTML = '<div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 sm:hidden"></div>' + html;
+        backdrop.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.add('hidden');
+      }
+
+      function normalizeBarcode(raw) {
+        const cleaned = String(raw || '').trim();
+        const gtinMatch = cleaned.match(/^01(\d{14})/);
+        if (gtinMatch) {
+          const gtin14 = gtinMatch[1];
+          return gtin14.startsWith('0') ? gtin14.slice(1) : gtin14;
+        }
+        const digits = cleaned.replace(/\D/g, '');
+        if (digits.length === 14 && digits.startsWith('0')) return digits.slice(1);
+        return digits || cleaned;
+      }
+
+      async function fetchWithTimeout(url, timeoutMs = 5500) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const resp = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(timer);
+          return resp;
+        } catch (e) {
+          clearTimeout(timer);
+          throw e;
+        }
+      }
+
+      function extractOffMicros(n) {
+        const sugar100 = Math.round((Number(n['sugars_100g'] || 0)) * 10) / 10;
+        const sodium100 = Math.round((Number(n['sodium_100g'] || (n['salt_100g'] ? n['salt_100g'] * 0.4 : 0) || 0)) * 1000);
+        const chol100 = Math.round((Number(n['cholesterol_100g'] || 0)) * 1000);
+        const iron100 = Math.round((Number(n['iron_100g'] || 0)) * 1000 * 10) / 10;
+        return { sugar100, sodium100, chol100, iron100 };
+      }
+
+      async function enrichProductMicrosAi(prod) {
+        if (!state.geminiApiKey || !state.geminiApiKey.trim()) return null;
+        try {
+          const prompt = `Для продукта "${prod.title}" (на 100 г: ${prod.kcal100} ккал, Б ${prod.prot100}, Ж ${prod.fat100}, У ${prod.carb100}) оцени недостающие КБЖУ (если 0) и микронутриенты на 100 г. Верни строго JSON:
+{"kcal100": number, "prot100": number, "fat100": number, "carb100": number, "sugar100": number, "sodium100_mg": number, "chol100_mg": number, "iron100_mg": number}`;
+          return await callGemini([{ text: prompt }], 'Ты точный справочник состава продуктов. Отвечай строго валидным JSON.');
+        } catch (e) { return null; }
+      }
+
+      async function lookupOpenFoodFacts(rawCode) {
+        const code = normalizeBarcode(rawCode);
+        const resBox = document.getElementById('barcodeResultContainer');
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `<div class="p-4 rounded-2xl bg-[#22222A] text-xs text-gray-300 text-center">Поиск кода ${escapeHtml(code)}...</div>`;
+
+        try {
+          let data = null;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const resp = await fetchWithTimeout(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_ru,brands,nutriments,image_front_small_url`, 6000);
+              if (resp.ok) { data = await resp.json(); break; }
+            } catch (e) { if (attempt === 1) throw e; }
+          }
+          if (!data || data.status !== 1 || !data.product) {
+            resBox.innerHTML = `<div class="p-4 rounded-2xl bg-red-950/60 border border-red-800/50 text-xs text-red-300">Продукт со штрихкодом <strong>${escapeHtml(code)}</strong> не найден. Попробуйте «Поиск / Свой».</div>`;
+            return;
+          }
+          const p = data.product;
+          const n = p.nutriments || {};
+          const name = p.product_name_ru || p.product_name || p.brands || ('Продукт ' + code);
+          const brand = p.brands ? ` (${p.brands})` : '';
+          const kcal100 = Math.round(n['energy-kcal_100g'] || (n['energy_100g'] ? n['energy_100g'] / 4.184 : 0) || 0);
+          const prot100 = Number(n['proteins_100g'] || 0);
+          const fat100 = Number(n['fat_100g'] || 0);
+          const carb100 = Number(n['carbohydrates_100g'] || 0);
+          const micros = extractOffMicros(n);
+
+          openProductPickModal({
+            title: name + brand,
+            image: p.image_front_small_url || '',
+            kcal100, prot100, fat100, carb100,
+            ...micros,
+            defaultGrams: 100
+          });
+          resBox.classList.add('hidden');
+        } catch (err) {
+          resBox.innerHTML = `<div class="p-4 rounded-2xl bg-red-950/60 border border-red-800/50 text-xs text-red-300">Сервер Open Food Facts долго не отвечает. Повторите попытку или используйте «Поиск / Свой».</div>`;
+        }
+      }
+
+      function openProductPickModal(prod) {
+        const sectionOpts = state.sections.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === activeMealTarget ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+        const needsMicroAi = (!prod.sugar100 && !prod.sodium100 && !prod.chol100 && !prod.iron100) || (!prod.kcal100);
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              ${prod.image ? `<img src="${escapeHtml(prod.image)}" alt="" class="w-16 h-16 rounded-2xl object-cover bg-[#22222A] border border-[#2E2E38] flex-shrink-0" />` : ''}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-bordo-200">Продукт (на 100 г)</div>
+                <h4 class="text-base font-bold text-white leading-snug mt-0.5">${escapeHtml(prod.title)}</h4>
+                <p id="modalProdSummary" class="text-xs text-gray-400 mt-1">${prod.kcal100} ккал · Б ${Number(prod.prot100).toFixed(1)} · Ж ${Number(prod.fat100).toFixed(1)} · У ${Number(prod.carb100).toFixed(1)}</p>
+              </div>
+            </div>
+            <div id="modalProdMicroRow" class="grid grid-cols-4 gap-1.5 text-center bg-[#22222A] border border-[#2E2E38] rounded-2xl p-2">
+              <div><div class="text-[10px] text-gray-400">Сахар</div><div id="mpSugar" class="text-xs font-bold text-white">${prod.sugar100 || 0} г</div></div>
+              <div><div class="text-[10px] text-gray-400">Натрий</div><div id="mpSodium" class="text-xs font-bold text-white">${prod.sodium100 || 0} мг</div></div>
+              <div><div class="text-[10px] text-gray-400">Холест.</div><div id="mpChol" class="text-xs font-bold text-white">${prod.chol100 || 0} мг</div></div>
+              <div><div class="text-[10px] text-gray-400">Железо</div><div id="mpIron" class="text-xs font-bold text-white">${prod.iron100 || 0} мг</div></div>
+            </div>
+            ${needsMicroAi && state.geminiApiKey ? `<div id="mpAiStatus" class="text-[11px] text-bordo-200 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 animate-pulse"></i> ИИ уточняет сахар, натрий, холестерин и железо...</div>` : ''}
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1">Вес / объём (г/мл)</label>
+                <input type="number" id="scannedGramsInput" value="${prod.defaultGrams || 100}" min="1" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1">Раздел</label>
+                <select id="scannedSectionSelect" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base">${sectionOpts}</select>
+              </div>
+            </div>
+            <label class="flex items-center gap-2.5 text-xs text-gray-200 cursor-pointer select-none">
+              <input type="checkbox" id="scannedIsLiquid" ${isLikelyLiquid(prod.title) ? 'checked' : ''} class="w-4 h-4 rounded border-white/20 bg-white/10 text-sky-400" />
+              <span>Учесть как жидкость (добавить к воде)</span>
+            </label>
+            <div class="flex gap-2">
+              <button type="button" id="cancelScannedBtn" class="flex-1 py-3 rounded-xl border border-white/15 bg-white/5 text-sm font-semibold text-gray-300">Отмена</button>
+              <button type="button" id="confirmAddScannedBtn" class="flex-1 py-3 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition">Добавить</button>
+            </div>
+          </div>
+        `);
+
+        if (needsMicroAi && state.geminiApiKey) {
+          enrichProductMicrosAi(prod).then(ai => {
+            if (!ai) return;
+            if (!prod.kcal100 && ai.kcal100) {
+              prod.kcal100 = Math.round(ai.kcal100);
+              prod.prot100 = Number(ai.prot100) || prod.prot100;
+              prod.fat100 = Number(ai.fat100) || prod.fat100;
+              prod.carb100 = Number(ai.carb100) || prod.carb100;
+              const sumEl = document.getElementById('modalProdSummary');
+              if (sumEl) sumEl.textContent = `${prod.kcal100} ккал · Б ${Number(prod.prot100).toFixed(1)} · Ж ${Number(prod.fat100).toFixed(1)} · У ${Number(prod.carb100).toFixed(1)}`;
+            }
+            prod.sugar100 = Number(ai.sugar100) || prod.sugar100 || 0;
+            prod.sodium100 = Math.round(Number(ai.sodium100_mg) || prod.sodium100 || 0);
+            prod.chol100 = Math.round(Number(ai.chol100_mg) || prod.chol100 || 0);
+            prod.iron100 = Number(ai.iron100_mg) || prod.iron100 || 0;
+            const s1 = document.getElementById('mpSugar'); if (s1) s1.textContent = prod.sugar100 + ' г';
+            const s2 = document.getElementById('mpSodium'); if (s2) s2.textContent = prod.sodium100 + ' мг';
+            const s3 = document.getElementById('mpChol'); if (s3) s3.textContent = prod.chol100 + ' мг';
+            const s4 = document.getElementById('mpIron'); if (s4) s4.textContent = prod.iron100 + ' мг';
+            const st = document.getElementById('mpAiStatus');
+            if (st) st.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> <span class="text-emerald-300">Микронутриенты дополнены ИИ</span>`;
+            if (window.lucide) lucide.createIcons();
+          });
+        }
+
+        document.getElementById('cancelScannedBtn').addEventListener('click', closeModal);
+        document.getElementById('confirmAddScannedBtn').addEventListener('click', () => {
+          const g = Math.max(1, Number(document.getElementById('scannedGramsInput').value) || 100);
+          const sec = document.getElementById('scannedSectionSelect').value;
+          setActiveMealTarget(sec);
+          const mult = g / 100;
+          const isLiq = !!document.getElementById('scannedIsLiquid').checked;
+          addFoodToDiary(sec, prod.title, g, prod.kcal100 * mult, prod.prot100 * mult, prod.fat100 * mult, prod.carb100 * mult, {
+            sugar: (prod.sugar100 || 0) * mult,
+            sodium: (prod.sodium100 || 0) * mult,
+            cholesterol: (prod.chol100 || 0) * mult,
+            iron: (prod.iron100 || 0) * mult
+          }, isLiq);
+          closeModal();
+          switchTab('diary');
+        });
+      }
+
+      async function applyCameraConstraints() {
+        if (!html5QrScanner || !scannerRunning) return;
+        try {
+          const caps = html5QrScanner.getRunningTrackCapabilities ? html5QrScanner.getRunningTrackCapabilities() : {};
+          const adv = [];
+          if (caps.zoom) {
+            const z = scannerZoomLevel > 1 ? Math.min(caps.zoom.max || 2, 2) : (caps.zoom.min || 1);
+            adv.push({ zoom: z });
+          }
+          if (caps.torch) adv.push({ torch: scannerTorchOn });
+          if (adv.length && html5QrScanner.applyVideoConstraints) {
+            await html5QrScanner.applyVideoConstraints({ advanced: adv });
+          }
+          const videoEl = document.querySelector('#qr-reader video');
+          if (videoEl && !caps.zoom) {
+            videoEl.style.transform = scannerZoomLevel > 1 ? 'scale(1.8)' : 'scale(1)';
+            videoEl.style.transition = 'transform 0.25s ease';
+          }
+        } catch (e) {}
+      }
+
+      async function startCameraScanner() {
+        if (!window.Html5Qrcode) {
+          showToast('Библиотека сканера не загрузилась');
+          return;
+        }
+        try {
+          document.getElementById('scannerPlaceholder').classList.add('hidden');
+          document.getElementById('cameraOverlayControls').classList.remove('hidden');
+          document.getElementById('scannerReticle').classList.remove('hidden');
+          scannerZoomLevel = 1;
+          scannerTorchOn = false;
+          document.getElementById('scannerZoomBtn').textContent = '1x';
+
+          const formats = window.Html5QrcodeSupportedFormats ? [
+            Html5QrcodeSupportedFormats.QR_CODE,
+            Html5QrcodeSupportedFormats.DATA_MATRIX,
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.CODE_128
+          ] : undefined;
+
+          html5QrScanner = new Html5Qrcode('qr-reader', {
+            formatsToSupport: formats,
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+          });
+          scannerRunning = true;
+          await html5QrScanner.start(
+            { facingMode: 'environment' },
+            {
+              fps: 15,
+              qrbox: (w, h) => ({ width: Math.min(280, Math.round(w * 0.82)), height: Math.min(180, Math.round(h * 0.58)) }),
+              aspectRatio: 1.333,
+              videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: 'continuous' }
+            },
+            (decodedText) => {
+              stopCameraScanner();
+              document.getElementById('manualBarcodeInput').value = decodedText;
+              lookupOpenFoodFacts(decodedText);
+            },
+            () => {}
+          );
+          try {
+            const caps = html5QrScanner.getRunningTrackCapabilities ? html5QrScanner.getRunningTrackCapabilities() : {};
+            document.getElementById('scannerTorchBtn').classList.toggle('hidden', !caps.torch);
+          } catch (e) {}
+        } catch (err) {
+          scannerRunning = false;
+          document.getElementById('scannerPlaceholder').classList.remove('hidden');
+          document.getElementById('cameraOverlayControls').classList.add('hidden');
+          document.getElementById('scannerReticle').classList.add('hidden');
+          showToast('Нет доступа к камере. Введите код вручную');
+        }
+      }
+
+      async function stopCameraScanner() {
+        if (html5QrScanner && scannerRunning) {
+          try { await html5QrScanner.stop(); } catch (e) {}
+        }
+        scannerRunning = false;
+        document.getElementById('scannerPlaceholder').classList.remove('hidden');
+        document.getElementById('cameraOverlayControls').classList.add('hidden');
+        document.getElementById('scannerReticle').classList.add('hidden');
+      }
+
+      function getSearchCache(q) {
+        try {
+          const raw = localStorage.getItem(SEARCH_CACHE_KEY);
+          if (!raw) return null;
+          const map = JSON.parse(raw);
+          const hit = map[q.toLowerCase()];
+          if (hit && Date.now() - hit.ts < 7 * 86400000) return hit.items;
+        } catch (e) {}
+        return null;
+      }
+
+      function saveSearchCache(q, items) {
+        try {
+          const raw = localStorage.getItem(SEARCH_CACHE_KEY);
+          const map = raw ? JSON.parse(raw) : {};
+          map[q.toLowerCase()] = { ts: Date.now(), items };
+          const keys = Object.keys(map);
+          if (keys.length > 30) delete map[keys[0]];
+          localStorage.setItem(SEARCH_CACHE_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      function renderSearchProductList(box, items, sourceLabel) {
+        box.innerHTML = '';
+        if (sourceLabel) {
+          box.innerHTML = `<div class="text-[11px] text-gray-400 pb-1">${escapeHtml(sourceLabel)}</div>`;
+        }
+        items.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-2xl border border-[#2E2E38] bg-[#22222A]/60 flex items-center justify-between gap-2 hover:bg-[#22222A] transition';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-white truncate">${escapeHtml(item.title)}</div>
+              <div class="text-[11px] text-gray-400">${item.kcal100} ккал · Б ${Number(item.prot100).toFixed(1)} · Ж ${Number(item.fat100).toFixed(1)} · У ${Number(item.carb100).toFixed(1)} / 100г</div>
+            </div>
+            <button type="button" id="pickSearch_${idx}" class="px-3.5 py-2 rounded-xl bg-bordo-600/25 hover:bg-bordo-600 text-bordo-200 hover:text-white text-xs font-semibold flex-shrink-0 transition">Выбрать</button>
+          `;
+          box.appendChild(row);
+          document.getElementById(`pickSearch_${idx}`).addEventListener('click', () => {
+            openProductPickModal(item);
+          });
+        });
+      }
+
+      async function searchProductsWithAi(query, box) {
+        if (!state.geminiApiKey || !state.geminiApiKey.trim()) {
+          box.innerHTML = `<div class="p-3 rounded-2xl bg-[#22222A] border border-[#2E2E38] text-xs text-gray-300">Подключите Gemini API-ключ в Настройках для мгновенного поиска любых продуктов через ИИ.</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="text-xs text-bordo-200 py-2 flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 animate-spin"></i> ИИ ищет «${escapeHtml(query)}»...</div>`;
+        if (window.lucide) lucide.createIcons();
+        try {
+          const prompt = `Найди пищевую ценность для запроса "${query}" (если это бренд, например хлопья Любятово, дай точные данные производителя). Предложи 3 подходящих варианта. Верни JSON:
+{"items": [{"title": string, "kcal100": number, "prot100": number, "fat100": number, "carb100": number, "sugar100": number, "sodium100": number, "chol100": number, "iron100": number}]}`;
+          const res = await callGemini([{ text: prompt }], 'Ты база продуктов и нутрициолог. Отвечай строго валидным JSON на русском.');
+          const mapped = (res.items || []).map(x => ({
+            title: x.title || query,
+            kcal100: Math.round(Number(x.kcal100) || 0),
+            prot100: Number(x.prot100) || 0,
+            fat100: Number(x.fat100) || 0,
+            carb100: Number(x.carb100) || 0,
+            sugar100: Number(x.sugar100) || 0,
+            sodium100: Math.round(Number(x.sodium100) || 0),
+            chol100: Math.round(Number(x.chol100) || 0),
+            iron100: Number(x.iron100) || 0,
+            defaultGrams: 100
+          }));
+          if (mapped.length) {
+            saveSearchCache(query, mapped);
+            renderSearchProductList(box, mapped, 'Найдено через ИИ');
+          } else {
+            box.innerHTML = `<div class="text-xs text-gray-400 py-2">ИИ не смог найти этот продукт.</div>`;
+          }
+        } catch (e) {
+          box.innerHTML = `<div class="text-xs text-red-400 py-2">Ошибка ИИ-поиска: ${escapeHtml(e.message)}</div>`;
+        }
+      }
+
+      const QUICK_STAPLES = [
+        { title: 'Хлопья кукурузные (Любятово)', kcal100: 370, prot100: 7.5, fat100: 1.5, carb100: 82, sugar100: 9, sodium100: 450, chol100: 0, iron100: 1.5 },
+        { title: 'Творог 5%', kcal100: 121, prot100: 17.2, fat100: 5, carb100: 1.8, sugar100: 1.8, sodium100: 45, chol100: 15, iron100: 0.4 },
+        { title: 'Творог обезжиренный', kcal100: 85, prot100: 18, fat100: 0.5, carb100: 1.8, sugar100: 1.8, sodium100: 45, chol100: 5, iron100: 0.4 },
+        { title: 'Куриная грудка (филе)', kcal100: 113, prot100: 23.6, fat100: 1.9, carb100: 0.4, sugar100: 0, sodium100: 70, chol100: 60, iron100: 0.7 },
+        { title: 'Яйцо куриное', kcal100: 157, prot100: 12.7, fat100: 11.5, carb100: 0.7, sugar100: 0.7, sodium100: 140, chol100: 370, iron100: 2.5 },
+        { title: 'Гречка варёная', kcal100: 110, prot100: 4.2, fat100: 1.1, carb100: 21.3, sugar100: 0.3, sodium100: 4, chol100: 0, iron100: 2.2 },
+        { title: 'Овсянка (хлопья сухие)', kcal100: 352, prot100: 12.3, fat100: 6.1, carb100: 61.8, sugar100: 1, sodium100: 20, chol100: 0, iron100: 3.6 },
+        { title: 'Рис белый варёный', kcal100: 130, prot100: 2.7, fat100: 0.3, carb100: 28.2, sugar100: 0.1, sodium100: 1, chol100: 0, iron100: 0.2 },
+        { title: 'Молоко 2.5%', kcal100: 52, prot100: 2.9, fat100: 2.5, carb100: 4.7, sugar100: 4.7, sodium100: 44, chol100: 8, iron100: 0.1 },
+        { title: 'Кефир 2.5%', kcal100: 50, prot100: 2.8, fat100: 2.5, carb100: 4.0, sugar100: 4.0, sodium100: 45, chol100: 8, iron100: 0.1 },
+        { title: 'Банан', kcal100: 89, prot100: 1.1, fat100: 0.3, carb100: 22.8, sugar100: 12.2, sodium100: 1, chol100: 0, iron100: 0.3 },
+        { title: 'Яблоко', kcal100: 52, prot100: 0.3, fat100: 0.2, carb100: 13.8, sugar100: 10.4, sodium100: 1, chol100: 0, iron100: 0.1 },
+        { title: 'Лосось / Сёмга', kcal100: 208, prot100: 20.4, fat100: 13.4, carb100: 0, sugar100: 0, sodium100: 59, chol100: 55, iron100: 0.8 },
+        { title: 'Сыр твёрдый (45%)', kcal100: 350, prot100: 25, fat100: 27, carb100: 0, sugar100: 0, sodium100: 620, chol100: 90, iron100: 0.4 },
+        { title: 'Вода питьевая', kcal100: 0, prot100: 0, fat100: 0, carb100: 0, sugar100: 0, sodium100: 1, chol100: 0, iron100: 0 },
+        { title: 'Кофе без сахара', kcal100: 2, prot100: 0.1, fat100: 0, carb100: 0, sugar100: 0, sodium100: 2, chol100: 0, iron100: 0 },
+        { title: 'Чай без сахара', kcal100: 1, prot100: 0, fat100: 0, carb100: 0.2, sugar100: 0, sodium100: 1, chol100: 0, iron100: 0 }
+      ];
+
+      async function searchOpenFoodFactsText(query) {
+        const q = String(query || '').trim();
+        const box = document.getElementById('foodSearchResults');
+        if (!q) return;
+
+        const ql = q.toLowerCase();
+        const qWords = ql.split(/\s+/).filter(Boolean);
+
+        // 1. Instant local matches (History + Saved Dishes + Quick CIS/Global Staples)
+        const historyHits = [...(state.savedDishes || []), ...(state.history || [])]
+          .filter(x => x.name && qWords.every(w => x.name.toLowerCase().includes(w)))
+          .slice(0, 3)
+          .map(x => ({
+            title: x.name, kcal100: x.kcal100 || 0, prot100: x.prot100 || 0,
+            fat100: x.fat100 || 0, carb100: x.carb100 || 0, sugar100: x.sugar100 || 0,
+            sodium100: x.sodium100 || 0, chol100: x.chol100 || 0, iron100: x.iron100 || 0,
+            defaultGrams: x.grams || 100
+          }));
+
+        const stapleHits = QUICK_STAPLES
+          .filter(x => qWords.every(w => x.title.toLowerCase().includes(w)))
+          .slice(0, 3)
+          .map(x => ({ ...x, defaultGrams: 100 }));
+
+        const localHits = [...historyHits, ...stapleHits.filter(s => !historyHits.some(h => h.title === s.title))];
+
+        // 2. Instant cache hit
+        const cached = getSearchCache(q);
+        if (cached && cached.length) {
+          renderSearchProductList(box, [...localHits, ...cached].slice(0, 8), 'Мгновенный результат');
+          return;
+        }
+
+        if (localHits.length) {
+          renderSearchProductList(box, localHits, 'Мгновенные совпадения (добираем из базы...)');
+        } else {
+          box.innerHTML = `<div class="text-xs text-gray-400 py-2">Быстрый поиск «${escapeHtml(q)}» (СНГ + Мир)...</div>`;
+        }
+
+        const fields = 'product_name,product_name_ru,brands,nutriments,image_front_small_url';
+        const ruUrl = `https://ru.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=6&fields=${fields}`;
+        const worldUrl = `https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(q)}&fields=${fields}&page_size=6`;
+
+        async function fetchOffList(u) {
+          const r = await fetchWithTimeout(u, 2800);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const d = await r.json();
+          return (d && d.products) ? d.products : [];
+        }
+
+        try {
+          // Race CIS (ru) and Global (world) endpoints in parallel with 2.8s cap
+          const [ruRes, worldRes] = await Promise.allSettled([fetchOffList(ruUrl), fetchOffList(worldUrl)]);
+          const ruProds = ruRes.status === 'fulfilled' ? ruRes.value : [];
+          const worldProds = worldRes.status === 'fulfilled' ? worldRes.value : [];
+          const combined = [...ruProds, ...worldProds];
+
+          if (!combined.length) {
+            if (state.geminiApiKey) {
+              await searchProductsWithAi(q, box);
+              return;
+            }
+            if (!localHits.length) {
+              box.innerHTML = `<div class="text-xs text-gray-400 py-2">В открытой базе ничего не найдено. Нажмите «Найти с ИИ» или добавьте вручную ниже.</div>`;
+            }
+            return;
+          }
+
+          const seen = new Set(localHits.map(x => x.title.toLowerCase()));
+          const mapped = [];
+          for (const p of combined) {
+            const n = p.nutriments || {};
+            const name = p.product_name_ru || p.product_name || 'Продукт';
+            const brand = p.brands ? ` (${p.brands})` : '';
+            const fullTitle = name + brand;
+            if (seen.has(fullTitle.toLowerCase())) continue;
+            seen.add(fullTitle.toLowerCase());
+            const micros = extractOffMicros(n);
+            mapped.push({
+              title: fullTitle,
+              image: p.image_front_small_url || '',
+              kcal100: Math.round(n['energy-kcal_100g'] || (n['energy_100g'] ? n['energy_100g'] / 4.184 : 0) || 0),
+              prot100: Number(n['proteins_100g'] || 0),
+              fat100: Number(n['fat_100g'] || 0),
+              carb100: Number(n['carbohydrates_100g'] || 0),
+              ...micros,
+              defaultGrams: 100
+            });
+          }
+          saveSearchCache(q, mapped.slice(0, 6));
+          renderSearchProductList(box, [...localHits, ...mapped].slice(0, 8), 'Результаты (СНГ и Мир)');
+        } catch (err) {
+          if (state.geminiApiKey) {
+            await searchProductsWithAi(q, box);
+          } else if (!localHits.length) {
+            box.innerHTML = `<div class="p-3 rounded-2xl bg-red-950/50 border border-red-800/40 text-xs text-red-300">База продуктов не ответила за 3 сек. Повторите запрос или используйте «Найти с ИИ».</div>`;
+          }
+        }
+      }
+
+      function extractJsonFromText(raw) {
+        const cleaned = String(raw || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (e) {
+          const match = cleaned.match(/\{[\s\S]*\}/);
+          if (match) return JSON.parse(match[0]);
+          throw new Error('Не удалось разобрать ответ ИИ');
+        }
+      }
+
+      let cachedGeminiModels = null;
+
+      async function getAvailableGeminiModels(key) {
+        if (cachedGeminiModels && cachedGeminiModels.length) return cachedGeminiModels;
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          const data = await resp.json();
+          if (data && Array.isArray(data.models)) {
+            const usable = data.models
+              .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+              .map(m => m.name.replace(/^models\//, ''))
+              .filter(n => n.includes('gemini') && !n.includes('tts') && !n.includes('image') && !n.includes('embedding'));
+            usable.sort((a, b) => {
+              const score = (n) => (n.includes('flash-lite') ? 0 : n.includes('flash') ? 1 : 2);
+              const sa = score(a), sb = score(b);
+              if (sa !== sb) return sa - sb;
+              return b.localeCompare(a);
+            });
+            if (usable.length) {
+              cachedGeminiModels = usable.slice(0, 4);
+              return cachedGeminiModels;
+            }
+          }
+        } catch (e) {}
+        return ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+      }
+
+      async function callGemini(parts, systemInstruction) {
+        const key = state.geminiApiKey.trim();
+        if (!key) throw new Error('NO_KEY');
+        const models = await getAvailableGeminiModels(key);
+        let lastErr = 'Ошибка запроса';
+        for (const model of models) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+          const genCfg = { responseMimeType: 'application/json' };
+          if (model.includes('2.5')) genCfg.thinkingConfig = { thinkingBudget: 0 };
+          const body = {
+            contents: [{ role: 'user', parts }],
+            generationConfig: genCfg
+          };
+          if (systemInstruction) {
+            body.systemInstruction = { parts: [{ text: systemInstruction }] };
+          }
+          let resp;
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 8000);
+            resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+              signal: ctrl.signal
+            });
+            clearTimeout(timer);
+          } catch (e) {
+            lastErr = 'Превышено время ожидания модели';
+            continue;
+          }
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + resp.status);
+            if (resp.status === 404 || resp.status === 400 || resp.status === 503 || resp.status === 429) continue;
+            throw new Error(lastErr);
+          }
+          const text = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (!text) throw new Error('Пустой ответ от Gemini');
+          return extractJsonFromText(text);
+        }
+        throw new Error(lastErr);
+      }
+
+      function renderPhotoAiResult(res) {
+        const box = document.getElementById('photoAiResult');
+        box.classList.remove('hidden');
+        const sectionOpts = state.sections.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+        box.innerHTML = `
+          <div class="rounded-2xl border border-bordo-500/40 bg-bordo-600/15 p-4 space-y-3">
+            <div>
+              <div class="text-xs font-semibold text-bordo-200">Оценка нейросети</div>
+              <h4 class="text-sm font-bold text-white mt-0.5">${escapeHtml(res.dish_name)}</h4>
+              ${res.note ? `<p class="text-[11px] text-gray-300 mt-1">${escapeHtml(res.note)}</p>` : ''}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div>
+                <label class="block text-[10px] text-gray-400 mb-0.5">Вес (г)</label>
+                <input id="aiPhotoG" type="number" value="${Math.round(res.weight_g || 250)}" class="w-full rounded-lg border border-[#2E2E38] bg-[#22222A] text-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-400 mb-0.5">Ккал</label>
+                <input id="aiPhotoK" type="number" value="${Math.round(res.kcal || 0)}" class="w-full rounded-lg border border-[#2E2E38] bg-[#22222A] text-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-400 mb-0.5">Б (г)</label>
+                <input id="aiPhotoP" type="number" step="0.1" value="${res.protein || 0}" class="w-full rounded-lg border border-[#2E2E38] bg-[#22222A] text-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-400 mb-0.5">Ж (г)</label>
+                <input id="aiPhotoF" type="number" step="0.1" value="${res.fat || 0}" class="w-full rounded-lg border border-[#2E2E38] bg-[#22222A] text-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-400 mb-0.5">У (г)</label>
+                <input id="aiPhotoC" type="number" step="0.1" value="${res.carbs || 0}" class="w-full rounded-lg border border-[#2E2E38] bg-[#22222A] text-white px-2.5 py-1.5 text-xs" />
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <select id="aiPhotoSec" class="rounded-xl border border-[#2E2E38] bg-[#22222A] text-white px-3 py-2 text-xs">${sectionOpts}</select>
+              <button type="button" id="addAiPhotoBtn" class="flex-1 py-2 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-xs font-semibold transition">Добавить в дневник</button>
+            </div>
+          </div>
+        `;
+        const aiPhotoSecEl = document.getElementById('aiPhotoSec');
+        if (aiPhotoSecEl) aiPhotoSecEl.value = activeMealTarget;
+        document.getElementById('addAiPhotoBtn').addEventListener('click', () => {
+          addFoodToDiary(
+            document.getElementById('aiPhotoSec').value,
+            res.dish_name,
+            Number(document.getElementById('aiPhotoG').value) || 250,
+            Number(document.getElementById('aiPhotoK').value) || 0,
+            Number(document.getElementById('aiPhotoP').value) || 0,
+            Number(document.getElementById('aiPhotoF').value) || 0,
+            Number(document.getElementById('aiPhotoC').value) || 0,
+            { sugar: res.sugar || 0, sodium: res.sodium_mg || 0, cholesterol: res.cholesterol_mg || 0, iron: res.iron_mg || 0 }
+          );
+          switchTab('diary');
+        });
+      }
+
+      async function analyzeFoodPhoto() {
+        const desc = document.getElementById('foodPhotoDesc').value.trim();
+        if (!pendingPhotoBase64 && !desc) {
+          showToast('Добавьте фото или описание блюда');
+          return;
+        }
+        const box = document.getElementById('photoAiResult');
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="p-4 rounded-xl bg-[#22222A] text-xs text-gray-300 text-center">Нейросеть оценивает блюдо...</div>`;
+
+        try {
+          const parts = [];
+          if (pendingPhotoBase64) {
+            parts.push({ inlineData: { mimeType: pendingPhotoMime, data: pendingPhotoBase64 } });
+          }
+          parts.push({
+            text: `Оцени КБЖУ и микронутриенты этого блюда. Описание пользователя: "${desc || 'не указано'}". Верни JSON строго с полями: {"dish_name": string, "weight_g": number, "kcal": number, "protein": number, "fat": number, "carbs": number, "sugar": number, "sodium_mg": number, "cholesterol_mg": number, "iron_mg": number, "note": string}.`
+          });
+          const res = await callGemini(parts, 'Ты нутрициолог. Отвечай на русском языке строго валидным JSON.');
+          renderPhotoAiResult(res);
+        } catch (err) {
+          if (err.message === 'NO_KEY') {
+            box.innerHTML = `
+              <div class="p-4 rounded-xl bg-bordo-600/20 border border-bordo-500/40 text-xs text-bordo-100 space-y-2">
+                <p>Для работы нейросети укажите ваш <strong>Gemini API-ключ</strong> в Настройках (или нажмите «Пример» для демонстрации).</p>
+                <button type="button" id="goToSettingsFromPhoto" class="px-3 py-1.5 rounded-lg bg-bordo-600 text-white font-semibold">Открыть настройки</button>
+              </div>
+            `;
+            document.getElementById('goToSettingsFromPhoto').addEventListener('click', () => switchTab('settings'));
+          } else {
+            box.innerHTML = `<div class="p-4 rounded-xl bg-red-950/60 border border-red-800/50 text-xs text-red-300">Ошибка Gemini API: ${escapeHtml(err.message)}</div>`;
+          }
+        }
+      }
+
+      async function askAiMealPlanner() {
+        const promptText = document.getElementById('aiMealPrompt').value.trim();
+        if (!promptText) {
+          showToast('Напишите пожелание для блюда');
+          return;
+        }
+        const day = getDayData(currentDate);
+        const totals = computeDayTotals(day);
+        const g = state.goals;
+        const burned = Number(day.health.burnedKcal) || 0;
+        const remKcal = Math.max(0, g.kcal + (g.includeBurnedInBudget ? burned : 0) - totals.kcal);
+        const remP = Math.max(0, Math.round(g.protein - totals.protein));
+        const remF = Math.max(0, Math.round(g.fat - totals.fat));
+        const remC = Math.max(0, Math.round(g.carbs - totals.carbs));
+
+        const box = document.getElementById('aiMealResults');
+        box.innerHTML = `
+          <div class="rounded-2xl bg-[#18181E] border border-[#2E2E38] p-4 space-y-3 animate-pulse">
+            <div class="h-5 w-2/3 bg-[#24242D] rounded-lg"></div>
+            <div class="h-40 w-full bg-[#24242D] rounded-xl"></div>
+            <div class="grid grid-cols-4 gap-2">
+              <div class="h-12 bg-[#24242D] rounded-xl"></div>
+              <div class="h-12 bg-[#24242D] rounded-xl"></div>
+              <div class="h-12 bg-[#24242D] rounded-xl"></div>
+              <div class="h-12 bg-[#24242D] rounded-xl"></div>
+            </div>
+            <div class="text-xs text-center text-gray-400 pt-1">Подбираю блюдо под ваш остаток КБЖУ...</div>
+          </div>
+        `;
+
+        try {
+          const fullPrompt = `Остаток КБЖУ на сегодня: ${remKcal} ккал, Б: ${remP} г, Ж: ${remF} г, У: ${remC} г.
+Запрос: "${promptText}".
+Предложи 2 блюда под этот остаток. Верни строго JSON:
+{"meals": [{"name": string, "search_en": string, "category": "Chicken"|"Beef"|"Seafood"|"Pasta"|"Vegetarian"|"Breakfast"|"Pork"|"Miscellaneous", "weight_g": number, "kcal": number, "protein": number, "fat": number, "carbs": number, "ingredients": [string], "steps": [string]}]}
+(search_en — 1-2 простых английских слова для фото, напр. "grilled chicken", "salmon", "pasta", "omelette").`;
+          const res = await callGemini([{ text: fullPrompt }], 'Ты персональный нутрициолог и шеф-повар. Отвечай на русском языке строго валидным JSON.');
+          renderAiMeals(res.meals || []);
+        } catch (err) {
+          if (err.message === 'NO_KEY') {
+            box.innerHTML = `
+              <div class="p-4 rounded-xl bg-bordo-600/20 border border-bordo-500/40 text-xs text-bordo-100 space-y-2">
+                <p>Чтобы ИИ подбирал блюда по вашему остатку КБЖУ, добавьте <strong>Gemini API-ключ</strong> в Настройках.</p>
+                <button type="button" id="goToSettingsFromAi" class="px-3 py-1.5 rounded-lg bg-bordo-600 text-white font-semibold">Перейти в настройки</button>
+              </div>
+            `;
+            document.getElementById('goToSettingsFromAi').addEventListener('click', () => switchTab('settings'));
+          } else {
+            box.innerHTML = `<div class="p-4 rounded-xl bg-red-950/60 border border-red-800/50 text-xs text-red-300">Ошибка Gemini API: ${escapeHtml(err.message)}</div>`;
+          }
+        }
+      }
+
+      function renderAiMeals(meals) {
+        const box = document.getElementById('aiMealResults');
+        if (!meals.length) {
+          box.innerHTML = `<div class="text-sm text-gray-400 text-center py-4">Варианты не найдены. Попробуйте уточнить запрос.</div>`;
+          return;
+        }
+        const sectionOpts = state.sections.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+        box.innerHTML = '';
+        meals.forEach((m, idx) => {
+          const ingList = Array.isArray(m.ingredients)
+            ? m.ingredients
+            : String(m.ingredients || '').split(',').map(x => x.trim()).filter(Boolean);
+          const stepsList = Array.isArray(m.steps)
+            ? m.steps
+            : String(m.steps || '').split(/(?=\d+\.)/).map(x => x.trim()).filter(Boolean);
+
+          const ingPills = ingList.map(ing =>
+            `<span class="px-2.5 py-1 rounded-lg bg-[#24242D] border border-[#2E2E38] text-xs text-gray-200">${escapeHtml(ing)}</span>`
+          ).join('');
+          const stepsHtml = stepsList.map(st =>
+            `<li class="text-xs text-gray-300 leading-relaxed">${escapeHtml(st)}</li>`
+          ).join('');
+
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl bg-[#18181E] xmcl-glass border border-[#2A2A34] p-4 space-y-3.5 ios-modal-anim';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-base font-bold text-white leading-snug">${escapeHtml(m.name)}</h4>
+              <span class="px-2.5 py-1 rounded-lg bg-[#24242D] text-xs font-semibold text-gray-300 whitespace-nowrap">~${Math.round(m.weight_g || 300)} г</span>
+            </div>
+
+            <div id="aiMealImgWrap_${idx}" class="rounded-xl overflow-hidden h-44 bg-[#22222A] border border-[#2E2E38] relative flex items-center justify-center">
+              <div id="aiMealImgFallback_${idx}" class="text-xs text-gray-500 flex items-center gap-1.5">
+                <i data-lucide="utensils" class="w-4 h-4 text-bordo-200"></i> Подбираю фото...
+              </div>
+              <img id="aiMealImg_${idx}" src="" alt="${escapeHtml(m.name)}" class="hidden w-full h-full object-cover" />
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="rounded-xl bg-bordo-600/20 border border-bordo-500/35 p-2">
+                <div class="text-[10px] text-bordo-200 uppercase">Ккал</div>
+                <div class="text-sm font-bold text-white">${Math.round(m.kcal)}</div>
+              </div>
+              <div class="rounded-xl bg-[#22222A] border border-[#2E2E38] p-2">
+                <div class="text-[10px] text-gray-400 uppercase">Белки</div>
+                <div class="text-sm font-bold text-white">${m.protein} г</div>
+              </div>
+              <div class="rounded-xl bg-[#22222A] border border-[#2E2E38] p-2">
+                <div class="text-[10px] text-gray-400 uppercase">Жиры</div>
+                <div class="text-sm font-bold text-white">${m.fat} г</div>
+              </div>
+              <div class="rounded-xl bg-[#22222A] border border-[#2E2E38] p-2">
+                <div class="text-[10px] text-gray-400 uppercase">Углеводы</div>
+                <div class="text-sm font-bold text-white">${m.carbs} г</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Продукты</div>
+              <div class="flex flex-wrap gap-1.5">${ingPills}</div>
+            </div>
+
+            <div>
+              <button type="button" id="aiRecipeToggle_${idx}" class="w-full py-2.5 px-3.5 rounded-xl bg-[#22222A] hover:bg-[#2A2A34] border border-[#2E2E38] text-xs font-semibold text-gray-200 flex items-center justify-between transition">
+                <span>Показать рецепт приготовления</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform" id="aiRecipeIcon_${idx}"></i>
+              </button>
+              <div id="aiRecipeBody_${idx}" class="hidden mt-2.5 p-3 rounded-xl bg-[#22222A]/70 border border-[#2E2E38]">
+                <ol class="space-y-1.5 list-decimal list-inside">${stepsHtml}</ol>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex gap-2">
+                <select id="aiMealSec_${idx}" class="rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-3 text-sm">${sectionOpts}</select>
+                <button type="button" id="aiMealAdd_${idx}" class="flex-1 py-3 px-4 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition">
+                  Добавить в дневник
+                </button>
+              </div>
+              <button type="button" id="aiMealEdit_${idx}" class="w-full py-2.5 rounded-xl border border-[#2E2E38] hover:bg-[#24242D] text-xs font-semibold text-gray-300 transition">
+                Изменить граммовку или КБЖУ под себя
+              </button>
+            </div>
+          `;
+          box.appendChild(card);
+
+          fetchMealPhoto(m.search_en || m.name, m.category || 'Chicken', `aiMealImgWrap_${idx}`, `aiMealImg_${idx}`, `aiMealImgFallback_${idx}`);
+
+          document.getElementById(`aiRecipeToggle_${idx}`).addEventListener('click', () => {
+            const body = document.getElementById(`aiRecipeBody_${idx}`);
+            const icon = document.getElementById(`aiRecipeIcon_${idx}`);
+            const isHidden = body.classList.toggle('hidden');
+            icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+          });
+
+          document.getElementById(`aiMealAdd_${idx}`).addEventListener('click', () => {
+            addFoodToDiary(
+              document.getElementById(`aiMealSec_${idx}`).value,
+              m.name, m.weight_g || 300, m.kcal, m.protein, m.fat, m.carbs
+            );
+            switchTab('diary');
+          });
+
+          document.getElementById(`aiMealEdit_${idx}`).addEventListener('click', () => {
+            openModal(`
+              <div class="space-y-4">
+                <h3 class="text-base font-bold text-white">Настроить блюдо под себя</h3>
+                <div>
+                  <label class="block text-xs text-gray-300 mb-1">Название</label>
+                  <input id="editAiName" type="text" value="${escapeHtml(m.name)}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-gray-300 mb-1">Вес (г)</label>
+                    <input id="editAiG" type="number" value="${Math.round(m.weight_g || 300)}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-300 mb-1">Ккал</label>
+                    <input id="editAiK" type="number" value="${Math.round(m.kcal)}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-300 mb-1">Белки (г)</label>
+                    <input id="editAiP" type="number" step="0.1" value="${m.protein}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-300 mb-1">Жиры (г)</label>
+                    <input id="editAiF" type="number" step="0.1" value="${m.fat}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-300 mb-1">Углеводы (г)</label>
+                    <input id="editAiC" type="number" step="0.1" value="${m.carbs}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-300 mb-1">Раздел</label>
+                    <select id="editAiSec" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base">${sectionOpts}</select>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" id="editAiCancel" class="flex-1 py-3 rounded-xl border border-[#2E2E38] text-sm font-semibold text-gray-300">Отмена</button>
+                  <button type="button" id="editAiSave" class="flex-1 py-3 rounded-xl bg-bordo-600 text-white text-sm font-semibold">Добавить</button>
+                </div>
+              </div>
+            `);
+            document.getElementById('editAiCancel').addEventListener('click', closeModal);
+            document.getElementById('editAiSave').addEventListener('click', () => {
+              addFoodToDiary(
+                document.getElementById('editAiSec').value,
+                document.getElementById('editAiName').value.trim() || m.name,
+                Number(document.getElementById('editAiG').value) || 300,
+                Number(document.getElementById('editAiK').value) || 0,
+                Number(document.getElementById('editAiP').value) || 0,
+                Number(document.getElementById('editAiF').value) || 0,
+                Number(document.getElementById('editAiC').value) || 0
+              );
+              closeModal();
+              switchTab('diary');
+            });
+          });
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openHealthModal() {
+        const day = getDayData(currentDate);
+        openModal(`
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-white">Данные из «Здоровья» (iPhone)</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">Шаги за день</label>
+                <input id="modalStepsInput" type="number" min="0" value="${day.health.steps || 0}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">Сожжено (ккал)</label>
+                <input id="modalBurnedInput" type="number" min="0" value="${day.health.burnedKcal || 0}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="modalHealthCancel" class="flex-1 py-2.5 rounded-xl border border-[#2E2E38] text-xs font-semibold text-gray-300">Отмена</button>
+              <button type="button" id="modalHealthSave" class="flex-1 py-2.5 rounded-xl bg-bordo-600 text-white text-xs font-semibold">Сохранить</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('modalHealthCancel').addEventListener('click', closeModal);
+        document.getElementById('modalHealthSave').addEventListener('click', () => {
+          day.health.steps = Math.max(0, Math.round(Number(document.getElementById('modalStepsInput').value) || 0));
+          day.health.burnedKcal = Math.max(0, Math.round(Number(document.getElementById('modalBurnedInput').value) || 0));
+          saveState();
+          renderAll();
+          closeModal();
+          showToast('Активность обновлена');
+        });
+      }
+
+      function openManageSectionsModal() {
+        function renderModalSections() {
+          const listHtml = state.sections.map((s, idx) => `
+            <div class="flex items-center gap-2">
+              <input type="text" data-sec-rename="${s.id}" value="${escapeHtml(s.name)}" class="flex-1 rounded-xl border border-[#2E2E38] px-3 py-2 text-sm" />
+              <button type="button" data-sec-up="${idx}" class="p-2 rounded-lg bg-[#24242D] hover:bg-[#32323E] text-gray-300" aria-label="Вверх">↑</button>
+              <button type="button" data-sec-del="${s.id}" class="p-2 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300" aria-label="Удалить">✕</button>
+            </div>
+          `).join('');
+
+          openModal(`
+            <div class="space-y-4">
+              <h3 class="text-base font-bold text-white">Редактор разделов</h3>
+              <div class="space-y-2" id="modalSectionsList">${listHtml}</div>
+              <div class="flex gap-2 pt-2 border-t border-[#262630]">
+                <input id="newSectionNameInput" type="text" placeholder="Новый раздел (например: Полдник)" class="flex-1 rounded-xl border border-[#2E2E38] px-3 py-2 text-sm" />
+                <button type="button" id="addNewSectionBtn" class="px-4 py-2 rounded-xl bg-bordo-600 text-white text-xs font-semibold">Создать</button>
+              </div>
+              <button type="button" id="closeSectionsModalBtn" class="w-full py-2.5 rounded-xl bg-gray-900 text-white text-xs font-semibold">Готово</button>
+            </div>
+          `);
+
+          document.querySelectorAll('[data-sec-rename]').forEach(inp => {
+            inp.addEventListener('change', (e) => {
+              const sec = state.sections.find(x => x.id === e.target.dataset.secRename);
+              if (sec && e.target.value.trim()) {
+                sec.name = e.target.value.trim();
+                saveState();
+                renderAll();
+              }
+            });
+          });
+          document.querySelectorAll('[data-sec-up]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              const i = Number(e.target.dataset.secUp);
+              if (i > 0) {
+                const tmp = state.sections[i - 1];
+                state.sections[i - 1] = state.sections[i];
+                state.sections[i] = tmp;
+                saveState();
+                renderAll();
+                renderModalSections();
+              }
+            });
+          });
+          document.querySelectorAll('[data-sec-del]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              if (state.sections.length <= 1) {
+                showToast('Должен остаться хотя бы 1 раздел');
+                return;
+              }
+              state.sections = state.sections.filter(x => x.id !== e.target.dataset.secDel);
+              saveState();
+              renderAll();
+              renderModalSections();
+            });
+          });
+          document.getElementById('addNewSectionBtn').addEventListener('click', () => {
+            const val = document.getElementById('newSectionNameInput').value.trim();
+            if (!val) return;
+            state.sections.push({ id: 'sec_' + Date.now(), name: val });
+            saveState();
+            renderAll();
+            renderModalSections();
+          });
+          document.getElementById('closeSectionsModalBtn').addEventListener('click', closeModal);
+        }
+        renderModalSections();
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('prevDayBtn').addEventListener('click', () => shiftDate(-1));
+      document.getElementById('nextDayBtn').addEventListener('click', () => shiftDate(1));
+      function openCalendarModal() {
+        const curParts = currentDate.split('-').map(Number);
+        let viewYear = curParts[0];
+        let viewMonth = curParts[1] - 1;
+        const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+        const todayIso = getTodayISO();
+
+        function renderCal() {
+          const firstDay = new Date(viewYear, viewMonth, 1);
+          const startOffset = (firstDay.getDay() + 6) % 7;
+          const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+          const yearOptions = [];
+          for (let y = 2020; y <= 2032; y++) {
+            yearOptions.push(`<option value="${y}" ${y === viewYear ? 'selected' : ''}>${y}</option>`);
+          }
+          const monthOptions = monthNames.map((m, idx) => `<option value="${idx}" ${idx === viewMonth ? 'selected' : ''}>${m}</option>`).join('');
+
+          let cellsHtml = '';
+          for (let i = 0; i < startOffset; i++) cellsHtml += `<div></div>`;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const dayObj = state.days[iso];
+            const hasLogs = dayObj && ((dayObj.items && dayObj.items.length > 0) || (dayObj.waterLog && dayObj.waterLog.length > 0));
+            const isSelected = iso === currentDate;
+            const isToday = iso === todayIso;
+            const cls = isSelected
+              ? 'bg-bordo-600 text-white font-bold shadow-sm'
+              : isToday
+                ? 'bg-white text-gray-900 font-bold'
+                : 'bg-[#22222A] hover:bg-[#2E2E38] text-gray-200';
+            cellsHtml += `
+              <button type="button" data-cal-date="${iso}" class="relative h-11 rounded-xl text-sm flex flex-col items-center justify-center transition ${cls}">
+                <span>${d}</span>
+                ${hasLogs ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-[#E85D7F]'} mt-0.5"></span>` : ''}
+              </button>
+            `;
+          }
+
+          openModal(`
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Календарь дневника</h3>
+                <button type="button" id="calJumpTodayBtn" class="text-xs font-semibold text-bordo-200 hover:text-white px-3 py-1.5 rounded-lg bg-bordo-600/20">Сегодня</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="calPrevMonthBtn" class="p-2.5 rounded-xl bg-[#24242D] text-gray-200 hover:bg-[#2E2E38]">◀</button>
+                <select id="calMonthSelect" class="flex-1 rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm">${monthOptions}</select>
+                <select id="calYearSelect" class="w-24 rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-2.5 py-2 text-sm">${yearOptions.join('')}</select>
+                <button type="button" id="calNextMonthBtn" class="p-2.5 rounded-xl bg-[#24242D] text-gray-200 hover:bg-[#2E2E38]">▶</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-gray-400">
+                <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5">${cellsHtml}</div>
+              <button type="button" id="calCloseBtn" class="w-full py-3 rounded-xl border border-[#2E2E38] text-sm font-semibold text-gray-300">Закрыть</button>
+            </div>
+          `);
+
+          document.getElementById('calPrevMonthBtn').addEventListener('click', () => {
+            viewMonth--;
+            if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+            renderCal();
+          });
+          document.getElementById('calNextMonthBtn').addEventListener('click', () => {
+            viewMonth++;
+            if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+            renderCal();
+          });
+          document.getElementById('calMonthSelect').addEventListener('change', (e) => {
+            viewMonth = Number(e.target.value);
+            renderCal();
+          });
+          document.getElementById('calYearSelect').addEventListener('change', (e) => {
+            viewYear = Number(e.target.value);
+            renderCal();
+          });
+          document.getElementById('calJumpTodayBtn').addEventListener('click', () => {
+            currentDate = todayIso;
+            renderAll();
+            closeModal();
+          });
+          document.getElementById('calCloseBtn').addEventListener('click', closeModal);
+          document.querySelectorAll('[data-cal-date]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              currentDate = btn.dataset.calDate;
+              renderAll();
+              closeModal();
+            });
+          });
+        }
+        renderCal();
+      }
+
+      document.getElementById('openCalendarBtn').addEventListener('click', openCalendarModal);
+
+      document.getElementById('barcodePhotoFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !window.Html5Qrcode) return;
+        try {
+          const tempScanner = new Html5Qrcode('qr-reader');
+          const decoded = await tempScanner.scanFile(file, false);
+          document.getElementById('manualBarcodeInput').value = decoded;
+          lookupOpenFoodFacts(decoded);
+        } catch (err) {
+          showToast('Не удалось распознать код на фото. Введите цифры вручную.');
+        }
+      });
+
+      document.getElementById('testApiKeyBtn').addEventListener('click', async () => {
+        state.geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
+        saveState();
+        renderSettings();
+        const resEl = document.getElementById('apiTestResult');
+        resEl.classList.remove('hidden');
+        resEl.className = 'text-xs rounded-xl p-2.5 bg-[#22222A] text-gray-300';
+        resEl.textContent = 'Проверяем ключ Gemini...';
+        try {
+          const r = await callGemini([{ text: 'Ответь JSON: {"ok": true}' }]);
+          if (r) {
+            resEl.className = 'text-xs rounded-xl p-2.5 bg-emerald-900/40 text-emerald-300';
+            resEl.textContent = 'Ключ работает! Фото-сканер и ИИ-меню готовы.';
+          }
+        } catch (err) {
+          resEl.className = 'text-xs rounded-xl p-2.5 bg-red-950/60 border border-red-800/50 text-red-300';
+          resEl.textContent = 'Ошибка: ' + err.message;
+        }
+      });
+
+      document.getElementById('openGoalsModalBtn').addEventListener('click', () => switchTab('settings'));
+      document.getElementById('openShortcutGuideBtn').addEventListener('click', () => switchTab('settings'));
+      document.getElementById('editHealthBtn').addEventListener('click', openHealthModal);
+      document.getElementById('manageSectionsBtn').addEventListener('click', openManageSectionsModal);
+
+      function openHistoryModal() {
+        const list = state.history || [];
+        const sectionOpts = state.sections.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+        const saved = state.savedDishes || [];
+
+        const savedHtml = saved.length ? `
+          <div class="space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-bordo-200">Мои сохранённые блюда</div>
+            ${saved.map((d, idx) => `
+              <div class="p-3 rounded-xl bg-[#22222A] border border-[#2E2E38] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-white truncate">${escapeHtml(d.name)}</div>
+                  <div class="text-[11px] text-gray-400">${escapeHtml(d.methodLabel || '')} · ${d.kcal100} ккал/100г (Б ${d.prot100} · Ж ${d.fat100} · У ${d.carb100})</div>
+                </div>
+                <button type="button" data-pick-saved="${idx}" class="px-3 py-2 rounded-xl bg-bordo-600 text-white text-xs font-semibold flex-shrink-0">Выбрать</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        const histHtml = list.length ? `
+          <div class="space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Недавние продукты</div>
+            ${list.map((h, idx) => `
+              <div class="p-3 rounded-xl bg-[#22222A] border border-[#2E2E38] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-white truncate">${escapeHtml(h.name)}</div>
+                  <div class="text-[11px] text-gray-400">${h.grams} г · ${Math.round(h.kcal100 * h.grams / 100)} ккал · Б ${(h.prot100 * h.grams / 100).toFixed(1)} · Ж ${(h.fat100 * h.grams / 100).toFixed(1)} · У ${(h.carb100 * h.grams / 100).toFixed(1)}</div>
+                </div>
+                <button type="button" data-pick-hist="${idx}" class="px-3 py-2 rounded-xl bg-[#2E2E38] hover:bg-bordo-600 text-white text-xs font-semibold flex-shrink-0 transition">+ Взять</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : `<p class="text-sm text-gray-400 text-center py-4">История пока пуста — добавьте первый продукт.</p>`;
+
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">История и мои блюда</h3>
+              <button type="button" id="histCloseBtn" class="text-xs text-gray-400 hover:text-white">Закрыть</button>
+            </div>
+            <div class="space-y-4 max-h-[62vh] overflow-y-auto pr-1">
+              ${savedHtml}
+              ${histHtml}
+            </div>
+          </div>
+        `);
+
+        document.getElementById('histCloseBtn').addEventListener('click', closeModal);
+
+        function openQuickPortion(item) {
+          openModal(`
+            <div class="space-y-4">
+              <h3 class="text-base font-bold text-white">${escapeHtml(item.name)}</h3>
+              <p class="text-xs text-gray-400">На 100 г: ${item.kcal100} ккал · Б ${item.prot100} · Ж ${item.fat100} · У ${item.carb100}</p>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-gray-300 mb-1">Вес (г / мл)</label>
+                  <input id="histPortionG" type="number" min="1" value="${item.grams || 150}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-300 mb-1">Раздел</label>
+                  <select id="histPortionSec" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base">${state.sections.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === activeMealTarget ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}</select>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="histBackBtn" class="flex-1 py-3 rounded-xl border border-[#2E2E38] text-sm font-semibold text-gray-300">Назад</button>
+                <button type="button" id="histAddBtn" class="flex-1 py-3 rounded-xl bg-bordo-600 text-white text-sm font-semibold">Добавить</button>
+              </div>
+            </div>
+          `);
+          document.getElementById('histBackBtn').addEventListener('click', openHistoryModal);
+          document.getElementById('histAddBtn').addEventListener('click', () => {
+            const g = Math.max(1, Number(document.getElementById('histPortionG').value) || 100);
+            const m = g / 100;
+            addFoodToDiary(
+              document.getElementById('histPortionSec').value,
+              item.name, g,
+              item.kcal100 * m, item.prot100 * m, item.fat100 * m, item.carb100 * m,
+              { sugar: (item.sugar100 || 0) * m, sodium: (item.sodium100 || 0) * m, cholesterol: (item.chol100 || 0) * m, iron: (item.iron100 || 0) * m }
+            );
+            closeModal();
+          });
+        }
+
+        document.querySelectorAll('[data-pick-hist]').forEach(btn => {
+          btn.addEventListener('click', () => openQuickPortion(list[Number(btn.dataset.pickHist)]));
+        });
+        document.querySelectorAll('[data-pick-saved]').forEach(btn => {
+          btn.addEventListener('click', () => openQuickPortion(saved[Number(btn.dataset.pickSaved)]));
+        });
+      }
+
+      function openDishBuilderModal() {
+        const COOKING_METHODS = [
+          { id: 'raw', label: 'Без термообработки (сырое / салат)', yield: 1.0, extraKcal100: 0, extraFat100: 0 },
+          { id: 'boil', label: 'Варка / на пару', yield: 0.92, extraKcal100: 0, extraFat100: 0 },
+          { id: 'stew', label: 'Тушение', yield: 0.88, extraKcal100: 8, extraFat100: 0.8 },
+          { id: 'oven', label: 'Запекание в духовке', yield: 0.84, extraKcal100: 0, extraFat100: 0 },
+          { id: 'airfryer', label: 'Аэрогриль', yield: 0.82, extraKcal100: 0, extraFat100: 0 },
+          { id: 'pan_dry', label: 'Сковорода без масла', yield: 0.83, extraKcal100: 0, extraFat100: 0 },
+          { id: 'pan_oil', label: 'Жарка на сковороде с маслом', yield: 0.82, extraKcal100: 45, extraFat100: 5.0 }
+        ];
+
+        let ingredients = [
+          { name: '', grams: 150, kcal100: '', prot100: '', fat100: '', carb100: '' }
+        ];
+        let dishName = '';
+        let methodId = 'airfryer';
+        let aiCalculated = null;
+
+        function renderBuilder() {
+          const methodOpts = COOKING_METHODS.map(m => `<option value="${m.id}" ${m.id === methodId ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('');
+          const ingRows = ingredients.map((ing, i) => `
+            <div class="p-3 rounded-xl bg-[#22222A] border border-[#2E2E38] space-y-2">
+              <div class="flex gap-2 items-center">
+                <input type="text" data-ing-field="name" data-ing-idx="${i}" value="${escapeHtml(ing.name)}" placeholder="Продукт (напр. Куриное филе)" class="flex-1 rounded-lg bg-[#18181E] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+                <input type="number" data-ing-field="grams" data-ing-idx="${i}" value="${ing.grams}" min="1" placeholder="г" class="w-20 rounded-lg bg-[#18181E] text-white border border-[#2E2E38] px-2.5 py-2 text-sm text-center" />
+                ${ingredients.length > 1 ? `<button type="button" data-ing-del="${i}" class="p-2 text-gray-400 hover:text-red-400">✕</button>` : ''}
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <input type="number" data-ing-field="kcal100" data-ing-idx="${i}" value="${ing.kcal100}" placeholder="Ккал/100" class="rounded-lg bg-[#18181E] text-white border border-[#2E2E38] px-2 py-1.5 text-xs" />
+                <input type="number" step="0.1" data-ing-field="prot100" data-ing-idx="${i}" value="${ing.prot100}" placeholder="Б/100" class="rounded-lg bg-[#18181E] text-white border border-[#2E2E38] px-2 py-1.5 text-xs" />
+                <input type="number" step="0.1" data-ing-field="fat100" data-ing-idx="${i}" value="${ing.fat100}" placeholder="Ж/100" class="rounded-lg bg-[#18181E] text-white border border-[#2E2E38] px-2 py-1.5 text-xs" />
+                <input type="number" step="0.1" data-ing-field="carb100" data-ing-idx="${i}" value="${ing.carb100}" placeholder="У/100" class="rounded-lg bg-[#18181E] text-white border border-[#2E2E38] px-2 py-1.5 text-xs" />
+              </div>
+            </div>
+          `).join('');
+
+          const sectionOpts = state.sections.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === activeMealTarget ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+          const resultHtml = aiCalculated ? `
+            <div class="p-3.5 rounded-xl bg-bordo-600/20 border border-bordo-500/40 space-y-2.5">
+              <div class="text-xs font-semibold text-bordo-200">Итого готового блюда (~${aiCalculated.finishedGrams} г)</div>
+              <div class="text-sm font-bold text-white">Всего: ${aiCalculated.totalKcal} ккал · Б ${aiCalculated.totalP} · Ж ${aiCalculated.totalF} · У ${aiCalculated.totalC}</div>
+              <div class="text-xs text-gray-300">На 100 г готового: ${aiCalculated.kcal100} ккал · Б ${aiCalculated.prot100} · Ж ${aiCalculated.fat100} · У ${aiCalculated.carb100}</div>
+              ${aiCalculated.note ? `<p class="text-[11px] text-gray-400">${escapeHtml(aiCalculated.note)}</p>` : ''}
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label class="block text-[11px] text-gray-300 mb-1">Моя порция (г)</label>
+                  <input id="builderPortionG" type="number" min="1" value="${aiCalculated.finishedGrams}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-gray-300 mb-1">Раздел</label>
+                  <select id="builderSectionSel" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2 text-sm">${sectionOpts}</select>
+                </div>
+              </div>
+              <button type="button" id="builderSaveAndAddBtn" class="w-full py-3 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold">Сохранить блюдо и добавить</button>
+            </div>
+          ` : '';
+
+          openModal(`
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Конструктор своего блюда</h3>
+                <button type="button" id="builderCloseBtn" class="text-xs text-gray-400 hover:text-white">Закрыть</button>
+              </div>
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">Название блюда</label>
+                <input id="builderDishName" type="text" value="${escapeHtml(dishName)}" placeholder="Напр.: Курица с овощами в аэрогриле" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-base" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">Способ приготовления</label>
+                <select id="builderMethodSel" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3 py-2.5 text-sm">${methodOpts}</select>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-gray-300">Ингредиенты (КБЖУ на 100г можно не заполнять для ИИ)</span>
+                  <button type="button" id="builderAddIngBtn" class="text-xs font-semibold text-bordo-200 hover:text-white">+ Продукт</button>
+                </div>
+                <div class="space-y-2 max-h-[32vh] overflow-y-auto pr-1">${ingRows}</div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="builderCalcLocalBtn" class="py-3 px-3 rounded-xl bg-[#24242D] hover:bg-[#2E2E38] border border-[#2E2E38] text-white text-xs font-semibold">Посчитать по цифрам</button>
+                <button type="button" id="builderCalcAiBtn" class="py-3 px-3 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Рассчитать с ИИ
+                </button>
+              </div>
+              ${resultHtml}
+            </div>
+          `);
+
+          document.getElementById('builderCloseBtn').addEventListener('click', closeModal);
+          document.getElementById('builderDishName').addEventListener('input', (e) => { dishName = e.target.value; });
+          document.getElementById('builderMethodSel').addEventListener('change', (e) => { methodId = e.target.value; });
+
+          document.querySelectorAll('[data-ing-field]').forEach(inp => {
+            inp.addEventListener('input', (e) => {
+              const idx = Number(e.target.dataset.ingIdx);
+              ingredients[idx][e.target.dataset.ingField] = e.target.value;
+            });
+          });
+          document.querySelectorAll('[data-ing-del]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              ingredients.splice(Number(btn.dataset.ingDel), 1);
+              renderBuilder();
+            });
+          });
+          document.getElementById('builderAddIngBtn').addEventListener('click', () => {
+            ingredients.push({ name: '', grams: 100, kcal100: '', prot100: '', fat100: '', carb100: '' });
+            renderBuilder();
+          });
+
+          document.getElementById('builderCalcLocalBtn').addEventListener('click', () => {
+            const m = COOKING_METHODS.find(x => x.id === methodId) || COOKING_METHODS[0];
+            let rawG = 0, k = 0, p = 0, f = 0, c = 0;
+            for (const ing of ingredients) {
+              const g = Math.max(0, Number(ing.grams) || 0);
+              rawG += g;
+              k += (Number(ing.kcal100) || 0) * g / 100;
+              p += (Number(ing.prot100) || 0) * g / 100;
+              f += (Number(ing.fat100) || 0) * g / 100;
+              c += (Number(ing.carb100) || 0) * g / 100;
+            }
+            if (rawG <= 0) { showToast('Укажите вес ингредиентов'); return; }
+            k += m.extraKcal100 * rawG / 100;
+            f += m.extraFat100 * rawG / 100;
+            const finishedGrams = Math.max(1, Math.round(rawG * m.yield));
+            aiCalculated = {
+              finishedGrams,
+              totalKcal: Math.round(k),
+              totalP: Math.round(p * 10) / 10,
+              totalF: Math.round(f * 10) / 10,
+              totalC: Math.round(c * 10) / 10,
+              kcal100: Math.round((k / finishedGrams) * 100),
+              prot100: Math.round(((p / finishedGrams) * 100) * 10) / 10,
+              fat100: Math.round(((f / finishedGrams) * 100) * 10) / 10,
+              carb100: Math.round(((c / finishedGrams) * 100) * 10) / 10,
+              note: `Учтена уварка/ужарка (${Math.round(m.yield * 100)}%) для способа: ${m.label}`
+            };
+            renderBuilder();
+          });
+
+          document.getElementById('builderCalcAiBtn').addEventListener('click', async () => {
+            const m = COOKING_METHODS.find(x => x.id === methodId) || COOKING_METHODS[0];
+            const listStr = ingredients.filter(i => i.name.trim()).map(i => `${i.name.trim()} — ${i.grams || 100} г`).join(', ');
+            if (!listStr) { showToast('Напишите хотя бы один ингредиент'); return; }
+            const btn = document.getElementById('builderCalcAiBtn');
+            btn.textContent = 'Считаю...';
+            try {
+              const prompt = `Рассчитай точное КБЖУ домашнего блюда "${dishName || 'Домашнее блюдо'}".
+Ингредиенты (сырой вес): ${listStr}.
+Способ приготовления: ${m.label}.
+Учти потерю влаги/ужарку и масло/особенности этого способа готовки. Верни JSON:
+{"finishedGrams": number, "totalKcal": number, "totalP": number, "totalF": number, "totalC": number, "note": string}`;
+              const res = await callGemini([{ text: prompt }], 'Ты точный нутрициолог и технолог питания. Отвечай строго валидным JSON на русском.');
+              const fg = Math.max(1, Math.round(res.finishedGrams || 250));
+              aiCalculated = {
+                finishedGrams: fg,
+                totalKcal: Math.round(res.totalKcal || 0),
+                totalP: Math.round((res.totalP || 0) * 10) / 10,
+                totalF: Math.round((res.totalF || 0) * 10) / 10,
+                totalC: Math.round((res.totalC || 0) * 10) / 10,
+                kcal100: Math.round(((res.totalKcal || 0) / fg) * 100),
+                prot100: Math.round((((res.totalP || 0) / fg) * 100) * 10) / 10,
+                fat100: Math.round((((res.totalF || 0) / fg) * 100) * 10) / 10,
+                carb100: Math.round((((res.totalC || 0) / fg) * 100) * 10) / 10,
+                note: res.note || m.label
+              };
+              renderBuilder();
+            } catch (err) {
+              showToast('Ошибка ИИ: ' + err.message);
+              btn.textContent = 'Рассчитать с ИИ';
+            }
+          });
+
+          const saveAddBtn = document.getElementById('builderSaveAndAddBtn');
+          if (saveAddBtn && aiCalculated) {
+            saveAddBtn.addEventListener('click', () => {
+              const m = COOKING_METHODS.find(x => x.id === methodId) || COOKING_METHODS[0];
+              const finalName = (dishName || 'Моё блюдо').trim();
+              const portionG = Math.max(1, Number(document.getElementById('builderPortionG').value) || aiCalculated.finishedGrams);
+              const secId = document.getElementById('builderSectionSel').value;
+              const mult = portionG / 100;
+
+              state.savedDishes = (state.savedDishes || []).filter(d => d.name !== finalName);
+              state.savedDishes.unshift({
+                name: finalName,
+                methodLabel: m.label,
+                grams: portionG,
+                kcal100: aiCalculated.kcal100,
+                prot100: aiCalculated.prot100,
+                fat100: aiCalculated.fat100,
+                carb100: aiCalculated.carb100
+              });
+              addFoodToDiary(
+                secId, finalName, portionG,
+                aiCalculated.kcal100 * mult, aiCalculated.prot100 * mult,
+                aiCalculated.fat100 * mult, aiCalculated.carb100 * mult
+              );
+              closeModal();
+              switchTab('diary');
+            });
+          }
+        }
+        renderBuilder();
+      }
+
+      document.getElementById('openHistoryBtn').addEventListener('click', openHistoryModal);
+      document.getElementById('scannerHistoryBtn').addEventListener('click', openHistoryModal);
+      document.getElementById('openDishBuilderBtn').addEventListener('click', openDishBuilderModal);
+
+      function openAuthModal() {
+        const idx = getAccountsIndex();
+        const existingList = Object.values(idx);
+
+        const accountsPills = existingList.length ? `
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-gray-400">Профили на этом устройстве</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${existingList.map(acc => `
+                <button type="button" data-quick-acc="${escapeHtml(acc.name)}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${acc.name.toLowerCase() === activeUsername.toLowerCase() ? 'bg-bordo-600 text-white border-bordo-500' : 'bg-[#22222A] text-gray-200 border-[#2E2E38] hover:border-bordo-500/50'}">
+                  @${escapeHtml(acc.name)}${acc.pin ? ' 🔒' : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">Вход или новый профиль</h3>
+              <button type="button" id="authCloseBtn" class="text-xs text-gray-400 hover:text-white">Закрыть</button>
+            </div>
+            <p class="text-xs text-gray-400">Каждый аккаунт хранит свой дневник, цели, историю и API-ключ отдельно. Если вы отправите ссылку другу, у него на телефоне автоматически будет свой чистый профиль.</p>
+            ${accountsPills}
+            <div class="space-y-2.5 pt-2 border-t border-[#2E2E38]">
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">Имя или логин</label>
+                <input id="authUsernameInput" type="text" placeholder="Например: Алексей" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3.5 py-2.5 text-base" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">ПИН-код (необязательно, для защиты на одном устройстве)</label>
+                <input id="authPinInput" type="password" inputmode="numeric" placeholder="Например: 1234" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3.5 py-2.5 text-base" />
+              </div>
+              <button id="authSubmitBtn" type="button" class="w-full py-3.5 rounded-xl bg-bordo-600 hover:bg-bordo-700 text-white text-sm font-semibold transition">
+                Войти / Создать профиль
+              </button>
+            </div>
+          </div>
+        `);
+
+        document.getElementById('authCloseBtn').addEventListener('click', closeModal);
+
+        function loginAs(name, pin) {
+          const cleanName = String(name || '').trim();
+          if (!cleanName) { showToast('Введите имя или логин'); return; }
+          const key = cleanName.toLowerCase();
+          const all = getAccountsIndex();
+          if (all[key]) {
+            if (all[key].pin && all[key].pin !== String(pin || '').trim()) {
+              showToast('Неверный ПИН-код для этого профиля');
+              return;
+            }
+            activeUsername = all[key].name;
+          } else {
+            all[key] = { name: cleanName, pin: String(pin || '').trim() };
+            saveAccountsIndex(all);
+            activeUsername = cleanName;
+          }
+          try { localStorage.setItem(ACTIVE_USER_KEY, activeUsername); } catch (e) {}
+          state = loadStateForUser(activeUsername);
+          applyTheme();
+          renderAll();
+          closeModal();
+          showToast('Аккаунт: ' + activeUsername);
+        }
+
+        document.getElementById('authSubmitBtn').addEventListener('click', () => {
+          loginAs(document.getElementById('authUsernameInput').value, document.getElementById('authPinInput').value);
+        });
+
+        document.querySelectorAll('[data-quick-acc]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetName = btn.dataset.quickAcc;
+            const acc = getAccountsIndex()[targetName.toLowerCase()];
+            if (acc && acc.pin) {
+              document.getElementById('authUsernameInput').value = acc.name;
+              document.getElementById('authPinInput').focus();
+              showToast('Введите ПИН-код для @' + acc.name);
+            } else {
+              loginAs(targetName, '');
+            }
+          });
+        });
+      }
+
+      document.getElementById('headerAccountBtn').addEventListener('click', openAuthModal);
+      document.getElementById('switchAccountBtn').addEventListener('click', openAuthModal);
+      document.getElementById('logoutAccountBtn').addEventListener('click', () => {
+        activeUsername = 'Гость';
+        try { localStorage.setItem(ACTIVE_USER_KEY, activeUsername); } catch (e) {}
+        state = loadStateForUser(activeUsername);
+        applyTheme();
+        renderAll();
+        openAuthModal();
+      });
+      document.getElementById('scannerDishBuilderBtn').addEventListener('click', openDishBuilderModal);
+
+
+
+      document.getElementById('mealSectionsContainer').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-item]');
+        if (editBtn) {
+          const id = editBtn.dataset.editItem;
+          const day = getDayData(currentDate);
+          const item = day.items.find(x => x.id === id);
+          if (!item) return;
+          openModal(`
+            <div class="space-y-4">
+              <h3 class="text-base font-bold text-white">${escapeHtml(item.name)}</h3>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Новый вес порции (г / мл)</label>
+                <input id="modalEditGrams" type="number" min="1" value="${item.grams}" class="w-full rounded-xl bg-[#22222A] text-white border border-[#2E2E38] px-3.5 py-2.5 text-base" />
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="modalEditCancel" class="flex-1 py-3 rounded-xl border border-[#2E2E38] text-sm font-semibold text-gray-300">Отмена</button>
+                <button type="button" id="modalEditSave" class="flex-1 py-3 rounded-xl bg-bordo-600 text-white text-sm font-semibold">Сохранить</button>
+              </div>
+            </div>
+          `);
+          document.getElementById('modalEditCancel').addEventListener('click', closeModal);
+          document.getElementById('modalEditSave').addEventListener('click', () => {
+            const newG = Math.max(1, Math.round(Number(document.getElementById('modalEditGrams').value) || item.grams));
+            const ratio = item.grams > 0 ? newG / item.grams : 1;
+            item.grams = newG;
+            item.kcal = Math.round(item.kcal * ratio);
+            item.protein = Math.round(item.protein * ratio * 10) / 10;
+            item.fat = Math.round(item.fat * ratio * 10) / 10;
+            item.carbs = Math.round(item.carbs * ratio * 10) / 10;
+            saveState();
+            renderAll();
+            closeModal();
+            showToast('Порция обновлена');
+          });
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-item]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteItem;
+          const day = getDayData(currentDate);
+          day.items = day.items.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          return;
+        }
+        const addBtn = e.target.closest('[data-add-to-section]');
+        if (addBtn) {
+          setActiveMealTarget(addBtn.dataset.addToSection);
+          switchTab('scanner');
+        }
+      });
+
+      document.querySelectorAll('.scan-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.scanMode;
+          document.querySelectorAll('.scan-mode-btn').forEach(b => {
+            const active = b.dataset.scanMode === mode;
+            b.className = `scan-mode-btn py-3 px-2 rounded-xl text-sm font-semibold transition ${active ? 'bg-bordo-600 text-white' : 'text-gray-300 hover:bg-[#24242D]'}`;
+          });
+          ['barcode', 'photo', 'manual'].forEach(p => {
+            document.getElementById('panel-' + p).classList.toggle('hidden', p !== mode);
+          });
+          if (mode !== 'barcode' && scannerRunning) stopCameraScanner();
+        });
+      });
+
+      document.getElementById('startCameraBtn').addEventListener('click', startCameraScanner);
+      document.getElementById('stopCameraBtn').addEventListener('click', stopCameraScanner);
+      document.getElementById('lookupBarcodeBtn').addEventListener('click', () => {
+        const val = document.getElementById('manualBarcodeInput').value.trim();
+        if (val) lookupOpenFoodFacts(val);
+      });
+      document.querySelectorAll('.sample-barcode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.sampleBarcode;
+          document.getElementById('manualBarcodeInput').value = code;
+          lookupOpenFoodFacts(code);
+        });
+      });
+
+      document.getElementById('foodPhotoInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        pendingPhotoMime = file.type || 'image/jpeg';
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          pendingPhotoBase64 = dataUrl.split(',')[1];
+          document.getElementById('foodPhotoPreview').src = dataUrl;
+          document.getElementById('photoPreviewWrap').classList.remove('hidden');
+          document.getElementById('photoUploadPrompt').classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('analyzePhotoBtn').addEventListener('click', analyzeFoodPhoto);
+      document.getElementById('demoPhotoBtn').addEventListener('click', () => {
+        renderPhotoAiResult({
+          dish_name: 'Куриная грудка с гречкой и овощным салатом',
+          weight_g: 360,
+          kcal: 445,
+          protein: 38.5,
+          fat: 11.2,
+          carbs: 46.0,
+          note: 'Демо-оценка: ~150 г курицы, ~130 г варёной гречки, ~80 г овощей с каплей масла.'
+        });
+      });
+
+      document.getElementById('activeTargetMealSelect').addEventListener('change', (e) => {
+        setActiveMealTarget(e.target.value);
+      });
+      document.getElementById('scannerZoomBtn').addEventListener('click', () => {
+        scannerZoomLevel = scannerZoomLevel === 1 ? 2 : 1;
+        document.getElementById('scannerZoomBtn').textContent = scannerZoomLevel + 'x';
+        applyCameraConstraints();
+      });
+      document.getElementById('scannerTorchBtn').addEventListener('click', () => {
+        scannerTorchOn = !scannerTorchOn;
+        document.getElementById('scannerTorchBtn').classList.toggle('bg-bordo-600', scannerTorchOn);
+        applyCameraConstraints();
+      });
+      document.getElementById('manualBarcodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const val = e.target.value.trim();
+          if (val) lookupOpenFoodFacts(val);
+        }
+      });
+      document.getElementById('foodSearchBtn').addEventListener('click', () => {
+        searchOpenFoodFactsText(document.getElementById('foodSearchInput').value);
+      });
+      document.getElementById('foodSearchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') searchOpenFoodFactsText(e.target.value);
+      });
+      document.getElementById('foodAiSearchBtn').addEventListener('click', () => {
+        const q = document.getElementById('foodSearchInput').value.trim();
+        if (!q) { showToast('Введите название продукта'); return; }
+        searchProductsWithAi(q, document.getElementById('foodSearchResults'));
+      });
+      document.getElementById('addCustomFoodBtn').addEventListener('click', () => {
+        const name = document.getElementById('customFoodName').value.trim();
+        if (!name) {
+          showToast('Введите название продукта');
+          return;
+        }
+        const customLiq = !!(document.getElementById('customFoodIsLiquid') && document.getElementById('customFoodIsLiquid').checked);
+        addFoodToDiary(
+          document.getElementById('customFoodSection').value,
+          name,
+          Number(document.getElementById('customFoodGrams').value) || 100,
+          Number(document.getElementById('customFoodKcal').value) || 0,
+          Number(document.getElementById('customFoodProt').value) || 0,
+          Number(document.getElementById('customFoodFat').value) || 0,
+          Number(document.getElementById('customFoodCarb').value) || 0,
+          null,
+          customLiq
+        );
+        document.getElementById('customFoodName').value = '';
+        if (document.getElementById('customFoodIsLiquid')) document.getElementById('customFoodIsLiquid').checked = false;
+        switchTab('diary');
+      });
+
+      document.querySelectorAll('.ai-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('aiMealPrompt').value = btn.dataset.aiPrompt;
+        });
+      });
+      document.getElementById('askAiMealBtn').addEventListener('click', askAiMealPlanner);
+
+      // Voice Input for AI Menu (auto-transcribe and send to AI)
+      (function initAiVoice() {
+        const voiceBtn = document.getElementById('aiVoiceBtn');
+        const voiceLabel = document.getElementById('aiVoiceLabel');
+        const promptEl = document.getElementById('aiMealPrompt');
+        if (!voiceBtn || !promptEl) return;
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+
+        voiceBtn.addEventListener('click', () => {
+          if (!SpeechRec) {
+            showToast('Голосовой ввод недоступен в этом окне — используйте диктовку на клавиатуре iPhone');
+            return;
+          }
+          if (isRecording && recognition) {
+            recognition.stop();
+            return;
+          }
+          try {
+            recognition = new SpeechRec();
+            recognition.lang = 'ru-RU';
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+            let finalTranscript = '';
+
+            isRecording = true;
+            voiceLabel.textContent = 'Слушаю...';
+            voiceBtn.classList.add('bg-bordo-600', 'border-bordo-500', 'animate-pulse');
+            voiceBtn.classList.remove('bg-[#24242D]');
+
+            let hadVoiceError = false;
+            recognition.onresult = (event) => {
+              let fullText = '';
+              for (let i = 0; i < event.results.length; i++) {
+                fullText += event.results[i][0].transcript + ' ';
+              }
+              finalTranscript = fullText.trim();
+              promptEl.value = finalTranscript;
+            };
+
+            recognition.onerror = (ev) => {
+              hadVoiceError = true;
+              isRecording = false;
+              voiceLabel.textContent = 'Голос';
+              voiceBtn.classList.remove('bg-bordo-600', 'border-bordo-500', 'animate-pulse');
+              voiceBtn.classList.add('bg-[#24242D]');
+              promptEl.focus();
+              if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+                showToast('В PWA на iPhone используйте микрофон на самой клавиатуре');
+              } else if (ev.error !== 'aborted') {
+                showToast('Речь не распознана — попробуйте диктовку с клавиатуры iPhone');
+              }
+            };
+
+            recognition.onend = () => {
+              isRecording = false;
+              voiceLabel.textContent = 'Голос';
+              voiceBtn.classList.remove('bg-bordo-600', 'border-bordo-500', 'animate-pulse');
+              voiceBtn.classList.add('bg-[#24242D]');
+              if (!hadVoiceError && finalTranscript && promptEl.value.trim()) {
+                askAiMealPlanner();
+              }
+            };
+
+            recognition.start();
+          } catch (e) {
+            isRecording = false;
+            voiceLabel.textContent = 'Голос';
+            showToast('Не удалось запустить микрофон');
+          }
+        });
+      })();
+
+      document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+        state.geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
+        saveState();
+        renderSettings();
+        showToast('API-ключ сохранён');
+      });
+
+      document.getElementById('saveGoalsBtn').addEventListener('click', () => {
+        state.goals.kcal = Math.max(500, Math.round(Number(document.getElementById('goalKcalInput').value) || 2000));
+        state.goals.protein = Math.max(10, Math.round(Number(document.getElementById('goalProtInput').value) || 130));
+        state.goals.fat = Math.max(10, Math.round(Number(document.getElementById('goalFatInput').value) || 65));
+        state.goals.carbs = Math.max(10, Math.round(Number(document.getElementById('goalCarbInput').value) || 220));
+        state.goals.waterMl = Math.max(200, Math.round(Number(document.getElementById('goalWaterInput').value) || 2000));
+        state.goals.steps = Math.max(500, Math.round(Number(document.getElementById('goalStepsInput').value) || 10000));
+        state.goals.includeBurnedInBudget = document.getElementById('includeBurnedCheckbox').checked;
+        saveState();
+        renderAll();
+        showToast('Цели обновлены');
+      });
+
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `kbzhu_backup_${getTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById('importDataInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (imported && imported.goals && imported.sections) {
+              state = imported;
+              saveState();
+              renderAll();
+              showToast('Данные восстановлены');
+            } else {
+              showToast('Неверный формат файла');
+            }
+          } catch (err) {
+            showToast('Ошибка чтения JSON');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+
+
+      // Summary Carousel Swipe + Tab Sync
+      (function initSummaryCarousel() {
+        const car = document.getElementById('summaryCarousel');
+        const btn0 = document.getElementById('sumTabBtn0');
+        const btn1 = document.getElementById('sumTabBtn1');
+        const dot0 = document.getElementById('sumDot0');
+        const dot1 = document.getElementById('sumDot1');
+        if (!car || !btn0 || !btn1) return;
+
+        function setPage(idx) {
+          btn0.className = idx === 0
+            ? 'px-3 py-1 rounded-xl text-[11px] font-semibold bg-bordo-600 text-white transition'
+            : 'px-3 py-1 rounded-xl text-[11px] font-semibold text-gray-300 hover:text-white transition';
+          btn1.className = idx === 1
+            ? 'px-3 py-1 rounded-xl text-[11px] font-semibold bg-bordo-600 text-white transition'
+            : 'px-3 py-1 rounded-xl text-[11px] font-semibold text-gray-300 hover:text-white transition';
+          if (dot0 && dot1) {
+            dot0.className = idx === 0 ? 'w-5 h-1.5 rounded-full bg-bordo-600 transition-all duration-300' : 'w-1.5 h-1.5 rounded-full bg-white/25 transition-all duration-300';
+            dot1.className = idx === 1 ? 'w-5 h-1.5 rounded-full bg-bordo-600 transition-all duration-300' : 'w-1.5 h-1.5 rounded-full bg-white/25 transition-all duration-300';
+          }
+        }
+        btn0.addEventListener('click', () => { car.scrollTo({ left: 0, behavior: 'smooth' }); setPage(0); });
+        btn1.addEventListener('click', () => { car.scrollTo({ left: car.clientWidth, behavior: 'smooth' }); setPage(1); });
+        let scrollT = null;
+        car.addEventListener('scroll', () => {
+          clearTimeout(scrollT);
+          scrollT = setTimeout(() => {
+            const idx = car.scrollLeft > car.clientWidth * 0.45 ? 1 : 0;
+            setPage(idx);
+          }, 40);
+        }, { passive: true });
+      })();
+
+      // Interactive Atmospheric Horizon Background (Orange + Blue + Emerald + Telemetry Hairlines + Tap Ripples)
+      (function initAmbientGlow() {
+        const orb1 = document.getElementById('xmclOrb');
+        const orb2 = document.getElementById('xmclOrbSecondary');
+        const canvas = document.getElementById('xmclMeshCanvas');
+        let pointerX = window.innerWidth * 0.35;
+        let pointerY = window.innerHeight * 0.28;
+        const ripples = [];
+
+        function moveGlow(x, y, spawnRipple) {
+          pointerX = x;
+          pointerY = y;
+          if (orb1 && orb2) {
+            const dx = (x - window.innerWidth * 0.5) * 0.14;
+            const dy = (y - window.innerHeight * 0.5) * 0.14;
+            orb1.style.transform = `translate3d(${Math.round(window.innerWidth * 0.18 + dx - 330)}px, ${Math.round(window.innerHeight * 0.18 + dy - 330)}px, 0)`;
+            orb2.style.transform = `translate3d(${Math.round(window.innerWidth * 0.68 - dx * 1.2 - 320)}px, ${Math.round(window.innerHeight * 0.52 - dy * 1.2 - 320)}px, 0)`;
+          }
+          if (spawnRipple) {
+            ripples.push({ x, y, r: 8, maxR: 150, alpha: 0.38 });
+            if (ripples.length > 5) ripples.shift();
+          }
+        }
+        window.addEventListener('pointerdown', (e) => moveGlow(e.clientX, e.clientY, true), { passive: true });
+        window.addEventListener('pointermove', (e) => moveGlow(e.clientX, e.clientY, false), { passive: true });
+        window.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) moveGlow(e.touches[0].clientX, e.touches[0].clientY, true);
+        }, { passive: true });
+
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let w = window.innerWidth, h = window.innerHeight;
+        function resize() {
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = w;
+          canvas.height = h;
+          moveGlow(pointerX, pointerY, false);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const count = w < 640 ? 20 : 30;
+        const nodes = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.38,
+          vy: (Math.random() - 0.5) * 0.38,
+          r: i % 4 === 0 ? 2.4 : 1.5,
+          hollow: i % 3 === 0
+        }));
+
+        let lastFrame = 0;
+        function drawAtmosphere(ts) {
+          requestAnimationFrame(drawAtmosphere);
+          if (ts - lastFrame < 33) return;
+          lastFrame = ts;
+
+          ctx.clearRect(0, 0, w, h);
+
+          // Subtle architectural hairlines
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+          ctx.lineWidth = 1;
+          const gx = w * 0.5 + (pointerX - w * 0.5) * 0.025;
+          const gy = h * 0.42 + (pointerY - h * 0.5) * 0.025;
+          ctx.beginPath();
+          ctx.moveTo(gx, 0); ctx.lineTo(gx, h);
+          ctx.moveTo(0, gy); ctx.lineTo(w, gy);
+          ctx.stroke();
+
+          // Curved atmospheric horizon arc
+          ctx.beginPath();
+          ctx.arc(w * 0.62 + (pointerX - w * 0.5) * 0.035, h * 0.72 + (pointerY - h * 0.5) * 0.035, Math.max(w, h) * 0.52, Math.PI * 1.05, Math.PI * 1.78);
+          ctx.strokeStyle = 'rgba(232, 98, 42, 0.14)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // XMCL Constellation Mesh + Telemetry Rings
+          const maxDist = 130;
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            a.x += a.vx;
+            a.y += a.vy;
+            if (a.x < 0 || a.x > w) a.vx *= -1;
+            if (a.y < 0 || a.y > h) a.vy *= -1;
+
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              const d = Math.hypot(a.x - b.x, a.y - b.y);
+              if (d < maxDist) {
+                const alpha = (1 - d / maxDist) * 0.16;
+                ctx.strokeStyle = `rgba(148, 197, 224, ${alpha.toFixed(3)})`;
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+
+            const pd = Math.hypot(a.x - pointerX, a.y - pointerY);
+            if (pd < 155) {
+              const pAlpha = (1 - pd / 155) * 0.32;
+              ctx.strokeStyle = `rgba(253, 186, 116, ${pAlpha.toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(pointerX, pointerY);
+              ctx.stroke();
+            }
+
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+            if (a.hollow) {
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = 'rgba(253, 186, 116, 0.45)';
+              ctx.fill();
+            }
+          }
+
+          // Subtle expanding glass ripples on tap
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.r += 4.2;
+            rp.alpha *= 0.92;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${rp.alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            if (rp.alpha < 0.015 || rp.r > rp.maxR) ripples.splice(i, 1);
+          }
+        }
+        requestAnimationFrame(drawAtmosphere);
+      })();
+
+      async function fetchMealPhoto(query, category, wrapId, imgId, fallbackId) {
+        const img = document.getElementById(imgId);
+        const fb = document.getElementById(fallbackId);
+        if (!img) return;
+        function showImg(url) {
+          img.src = url;
+          img.classList.remove('hidden');
+          if (fb) fb.classList.add('hidden');
+        }
+        try {
+          const words = String(query || '').toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+          const candidates = [words.slice(0, 2).join(' '), ...words];
+          for (const w of candidates) {
+            if (!w || w.length < 3) continue;
+            const r1 = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(w)}`);
+            const d1 = await r1.json();
+            if (d1 && d1.meals && d1.meals[0] && d1.meals[0].strMealThumb) {
+              showImg(d1.meals[0].strMealThumb);
+              return;
+            }
+          }
+          for (const w of words) {
+            if (!w || w.length < 3) continue;
+            const r2 = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(w)}`);
+            const d2 = await r2.json();
+            if (d2 && d2.meals && d2.meals[0] && d2.meals[0].strMealThumb) {
+              showImg(d2.meals[0].strMealThumb);
+              return;
+            }
+          }
+          const cat = encodeURIComponent(category || 'Chicken');
+          const r3 = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${cat}`);
+          const d3 = await r3.json();
+          if (d3 && d3.meals && d3.meals.length) {
+            const pick = d3.meals[Math.floor(Math.random() * Math.min(6, d3.meals.length))];
+            if (pick && pick.strMealThumb) {
+              showImg(pick.strMealThumb);
+              return;
+            }
+          }
+        } catch (e) {}
+        if (fb) fb.textContent = 'Фото недоступно';
+      }
+
+      const THEMES = {
+        horizon: {
+          name: 'Горизонт',
+          light: false,
+          bg: '#0B0D0F',
+          orb1: 'radial-gradient(circle, rgba(232, 98, 42, 0.38) 0%, rgba(217, 119, 54, 0.16) 32%, rgba(44, 91, 115, 0.08) 56%, transparent 74%)',
+          orb2: 'radial-gradient(circle, rgba(47, 97, 74, 0.34) 0%, rgba(44, 91, 115, 0.28) 40%, transparent 74%)',
+          ring: '#E8622A',
+          swatches: ['#E8622A', '#2C5B73', '#2F614A']
+        },
+        bordeaux_slate: {
+          name: 'Бордо и Графит',
+          light: false,
+          bg: '#101014',
+          orb1: 'radial-gradient(circle, rgba(136, 29, 58, 0.44) 0%, rgba(94, 19, 38, 0.2) 38%, transparent 74%)',
+          orb2: 'radial-gradient(circle, rgba(100, 116, 139, 0.32) 0%, rgba(71, 85, 105, 0.16) 44%, transparent 74%)',
+          ring: '#D94668',
+          swatches: ['#881D3A', '#64748B', '#18181E']
+        },
+        wasabi_noir: {
+          name: 'Лайм и Янтарь',
+          light: false,
+          bg: '#0B100D',
+          orb1: 'radial-gradient(circle, rgba(132, 204, 22, 0.32) 0%, rgba(77, 124, 15, 0.16) 40%, transparent 74%)',
+          orb2: 'radial-gradient(circle, rgba(250, 204, 21, 0.26) 0%, rgba(234, 179, 8, 0.12) 42%, transparent 74%)',
+          ring: '#A3E635',
+          swatches: ['#84CC16', '#FACC15', '#141E16']
+        },
+        sky_espresso: {
+          name: 'Небо и Кофе',
+          light: false,
+          bg: '#120E0C',
+          orb1: 'radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(14, 116, 144, 0.16) 40%, transparent 74%)',
+          orb2: 'radial-gradient(circle, rgba(180, 83, 9, 0.34) 0%, rgba(120, 53, 15, 0.18) 42%, transparent 74%)',
+          ring: '#38BDF8',
+          swatches: ['#38BDF8', '#92400E', '#1C1411']
+        },
+        golf_light: {
+          name: 'Шалфей и Крем',
+          light: true,
+          bg: '#F4F1EA',
+          orb1: 'radial-gradient(circle, rgba(110, 168, 130, 0.35) 0%, rgba(110, 168, 130, 0.1) 45%, transparent 74%)',
+          orb2: 'radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(96, 165, 250, 0.18) 45%, transparent 74%)',
+          ring: '#3F624D',
+          swatches: ['#F4F1EA', '#6EA882', '#FACC15']
+        }
+      };
+      const THEME_ORDER = ['horizon', 'bordeaux_slate', 'wasabi_noir', 'sky_espresso', 'golf_light'];
+
+      function applyTheme() {
+        const key = THEMES[state.theme] ? state.theme : (state.theme === 'light' ? 'golf_light' : 'horizon');
+        state.theme = key;
+        const t = THEMES[key];
+        document.documentElement.classList.toggle('light-theme', !!t.light);
+        document.documentElement.style.setProperty('--bg-base', t.bg);
+        document.body.style.backgroundColor = t.bg;
+        const orb1 = document.getElementById('xmclOrb');
+        const orb2 = document.getElementById('xmclOrbSecondary');
+        if (orb1) orb1.style.setProperty('background', t.orb1, 'important');
+        if (orb2) orb2.style.setProperty('background', t.orb2, 'important');
+        const calRing = document.getElementById('calRing');
+        if (calRing) calRing.setAttribute('stroke', t.ring);
+
+        const badge = document.getElementById('currentThemeNameBadge');
+        if (badge) badge.textContent = t.name;
+
+        const grid = document.getElementById('themePaletteGrid');
+        if (grid) {
+          grid.innerHTML = THEME_ORDER.map(k => {
+            const item = THEMES[k];
+            const active = k === key;
+            return `
+              <button type="button" data-pick-theme="${k}" class="p-2.5 rounded-2xl border text-left transition flex flex-col gap-1.5 ${active ? 'bg-white/15 border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]' : 'bg-white/5 border-white/10 hover:bg-white/10'}">
+                <div class="flex items-center gap-1">
+                  ${item.swatches.map(c => `<span class="w-4 h-4 rounded-full border border-white/20" style="background:${c}"></span>`).join('')}
+                </div>
+                <span class="text-[11px] font-semibold text-white leading-tight">${item.name}</span>
+              </button>
+            `;
+          }).join('');
+          grid.querySelectorAll('[data-pick-theme]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.theme = btn.dataset.pickTheme;
+              saveState();
+              applyTheme();
+              showToast('Тема: ' + THEMES[state.theme].name);
+            });
+          });
+        }
+
+        const chk = document.getElementById('soundEnabledCheckbox');
+        if (chk) chk.checked = state.soundEnabled !== false;
+        const icon = document.getElementById('quickThemeIcon');
+        if (icon) {
+          icon.setAttribute('data-lucide', t.light ? 'moon' : 'palette');
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+
+      document.getElementById('quickThemeBtn').addEventListener('click', () => {
+        const curIdx = Math.max(0, THEME_ORDER.indexOf(state.theme));
+        const nextKey = THEME_ORDER[(curIdx + 1) % THEME_ORDER.length];
+        state.theme = nextKey;
+        saveState();
+        applyTheme();
+        showToast('Палитра: ' + THEMES[nextKey].name);
+      });
+      document.getElementById('soundEnabledCheckbox').addEventListener('change', (e) => {
+        state.soundEnabled = e.target.checked;
+        saveState();
+      });
+
+      // Pleasant iPhone-style tactile keyboard click sound via Web Audio API
+      (function initTactileSounds() {
+        let audioCtx = null;
+        function playClick() {
+          if (state.soundEnabled === false) return;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.exponentialRampToValueAtTime(58, now + 0.028);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(340, now);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.034);
+          } catch (e) {}
+        }
+        document.addEventListener('click', (e) => {
+          if (e.target.closest('button, label, [data-cal-date]')) {
+            playClick();
+          }
+        }, { passive: true });
+      })();
+
+      applyTheme();
+      checkUrlHealthSync();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
